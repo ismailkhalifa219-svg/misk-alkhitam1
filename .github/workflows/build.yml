@@ -23,14 +23,28 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies & Offline Quran
+      - name: Download Real Mushaf Pages, Full Hisn & Adhan Audio
         run: |
           mkdir -p www
           npm install
-          npm install quran-json adhan
+          npm install adhan
           npm install @capacitor/assets --save-dev
-          cp node_modules/quran-json/dist/quran.json www/quran.json
           cp node_modules/adhan/lib/bundles/adhan.umd.min.js www/adhan.js
+          curl -fSL --retry 3 "https://alquran.cloud" -o /tmp/q.json
+          node -e '
+            const fs = require("fs");
+            const raw = JSON.parse(fs.readFileSync("/tmp/q.json", "utf8"));
+            const pages = {};
+            raw.data.surahs.forEach(s => {
+              s.ayahs.forEach(a => {
+                if (!pages[a.page]) pages[a.page] = [];
+                pages[a.page].push({ surah: s.name, num: a.numberInSurah, text: a.text, first: a.numberInSurah === 1 });
+              });
+            });
+            fs.writeFileSync("www/quran_pages.json", JSON.stringify(pages));
+          '
+          curl -fSL --retry 3 "https://githubusercontent.com" -o www/hisn.json || echo "[]" > www/hisn.json
+          curl -fSL --retry 3 "https://islamcan.com" -o www/adhan.mp3 || curl -fSL --retry 3 "https://tvquran.com" -o www/adhan.mp3
           if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
 
       - name: Build Android APK
