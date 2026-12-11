@@ -23,18 +23,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Download Offline Assets (Quran, Adhan JS & Audio)
+      - name: Install dependencies & Offline Quran/Adhan
         run: |
           mkdir -p www
-          curl -fSL --retry 3 "https://githubusercontent.com" -o www/quran.json
-          curl -fSL --retry 3 "https://unpkg.com" -o www/adhan.js
-          curl -fSL --retry 3 "https://islamcan.com" -o www/adhan.mp3 || touch www/adhan.mp3
+          npm install
+          npm install quran-json adhan
+          npm install @capacitor/assets --save-dev
+          cp node_modules/quran-json/dist/quran.json www/quran.json
+          cp node_modules/adhan/lib/bundles/adhan.umd.min.js www/adhan.js
           if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
 
-      - name: Install dependencies & Build Android
+      - name: Build Android APK
         run: |
-          npm install
-          npm install @capacitor/assets --save-dev
           npx cap init "مسك الختام" "com.misk.alkhitam" --web-dir www
           npx cap add android
           mkdir -p assets
