@@ -62,10 +62,6 @@ jobs:
           ADHAN_REPO=$(printf "https://%s/%s/%s.git" "github.com" "yassine-ch" "Adhan-Audio")
           git clone --depth 1 "$ADHAN_REPO" /tmp/adhan_audio || true
           find /tmp/adhan_audio -name "*.mp3" | head -n 1 | xargs -I {} cp {} www/adhan.mp3 || true
-          if [ ! -s www/adhan.mp3 ]; then
-            AUDIO_URL=$(printf "https://%s/%s" "https://tvquran.com" "download/selections/319/128/001.mp3")
-            curl -fSL "$AUDIO_URL" -o www/adhan.mp3 || true
-          fi
           if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
 
       - name: Build Android APK
