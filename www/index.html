@@ -9,10 +9,11 @@
 :root{--bg:#1a1b26;--card:#24283b;--text:#c0caf5;--muted:#565f89;--blue:#7aa2f7;--gold:#e0af68;--green:#9ece6a;--purple:#bb9af7;--red:#f7768e}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--text);padding-bottom:85px;min-height:100vh}
-header{background:rgba(26,27,38,.95);padding:14px;text-align:center;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:12px}
-header img{width:42px;height:42px;border-radius:10px;border:1px solid var(--gold);object-fit:cover}
-header h1{color:var(--gold);font-size:1.35rem}
-header p{color:var(--muted);font-size:.8rem}
+header{background:rgba(26,27,38,.95);padding:12px 14px;text-align:center;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:12px}
+header img{width:44px;height:44px;border-radius:10px;border:1px solid var(--gold);object-fit:cover}
+header h1{color:var(--gold);font-size:1.35rem;line-height:1.2}
+header p{color:var(--muted);font-size:.78rem;margin-top:2px}
+.designer-tag{display:inline-block;font-size:.72rem;color:var(--blue);background:rgba(122,162,247,.1);border:1px solid rgba(122,162,247,.25);padding:2px 10px;border-radius:12px;margin-top:4px;letter-spacing:.3px}
 .tab{display:none;padding:16px}.tab.active{display:block}
 .bg-islamic{background-image:repeating-linear-gradient(45deg,rgba(224,175,104,.03) 0,rgba(224,175,104,.03) 2px,transparent 2px,transparent 14px)}
 .bg-health{background-image:radial-gradient(rgba(158,206,106,.07) 1.5px,transparent 1.5px);background-size:18px 18px}
@@ -27,6 +28,10 @@ header p{color:var(--muted);font-size:.8rem}
 .btn{background:var(--blue);color:#1a1b26;border:none;padding:12px;border-radius:10px;font-weight:bold;width:100%;font-size:.95rem;margin-top:10px;cursor:pointer}
 .btn-gold{background:var(--gold)}.btn-green{background:var(--green)}.btn-purple{background:var(--purple)}.btn-dark{background:#414868;color:var(--text)}
 input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #414868;background:var(--bg);color:var(--text);font-size:1rem;margin-top:8px}
+.surah-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.surah-card{background:var(--bg);border:1px solid rgba(224,175,104,.25);border-radius:10px;padding:12px 10px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.surah-num{background:var(--gold);color:#1a1b26;font-weight:bold;font-size:.8rem;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.surah-name{color:var(--text);font-weight:bold;font-size:.95rem}
 .quran-text{font-size:1.35rem;line-height:2.2;color:var(--gold);text-align:justify;background:var(--bg);padding:16px;border-radius:12px;margin-top:12px;border:1px solid rgba(224,175,104,.2)}
 .ayah-num{color:var(--blue);font-size:.95rem;margin:0 4px}
 .prayer-row{display:flex;justify-content:space-between;padding:10px 12px;background:var(--bg);border-radius:8px;margin-bottom:6px;border-right:3px solid var(--gold)}
@@ -46,7 +51,11 @@ nav button i{font-style:normal;font-size:1.25rem}
 <body>
 <header>
 <img src="icon.png" onerror="this.style.display='none'" alt="شعار مسك الختام">
-<div><h1>مسك الختام</h1><p>رفيقك في العبادة والصحة وبناء العادات</p></div>
+<div>
+<h1>مسك الختام</h1>
+<p>رفيقك في العبادة والصحة وبناء العادات</p>
+<span class="designer-tag">تصميم إسماعيل خليفة</span>
+</div>
 </header>
 
 <div id="tab-quran" class="tab active bg-islamic">
@@ -56,11 +65,19 @@ nav button i{font-style:normal;font-size:1.25rem}
 <div class="menu-item" onclick="showSub('sub-wudu')"><span>💧</span><strong>تعليم الوضوء</strong></div>
 <div class="menu-item" onclick="showSub('sub-salah')"><span>🕌</span><strong>تعليم الصلاة</strong></div>
 </div>
+
 <div id="sub-quran" class="sub active card">
-<h3>📖 المصحف الشريف كاملاً (بدون إنترنت)</h3>
-<select id="surah-select" onchange="loadOfflineSurah(this.value)"><option value="">-- اختر السورة للقراءة --</option></select>
-<div id="quran-display" class="quran-text">اختر سورة من القائمة أعلاه للقراءة مباشرة بدون إنترنت.</div>
+<div id="surah-list-view">
+<h3>📖 فهرس سور القرآن الكريم (114 سورة)</h3>
+<div id="surah-grid" class="surah-grid"></div>
 </div>
+<div id="surah-reader-view" style="display:none">
+<button class="btn btn-dark" style="margin-top:0;margin-bottom:10px" onclick="backToSurahs()">➡️ العودة إلى فهرس السور</button>
+<h3 id="reader-title" style="color:var(--gold);text-align:center"></h3>
+<div id="quran-display" class="quran-text"></div>
+</div>
+</div>
+
 <div id="sub-hisn" class="sub card">
 <h3>📿 حصن المسلم والأذكار</h3>
 <select onchange="renderHisn(this.value)">
@@ -69,10 +86,12 @@ nav button i{font-style:normal;font-size:1.25rem}
 </select>
 <div id="hisn-list" style="margin-top:12px"></div>
 </div>
+
 <div id="sub-wudu" class="sub card">
 <h3>💧 خطوات الوضوء الصحيح</h3>
 <p>1. النية والتسمية بقول "بسم الله".<br>2. غسل الكفين ثلاثاً.<br>3. المضمضة والاستنشاق ثلاثاً.<br>4. غسل الوجه ثلاثاً.<br>5. غسل اليدين إلى المرفقين ثلاثاً.<br>6. مسح الرأس والأذنين مرة.<br>7. غسل الرجلين إلى الكعبين ثلاثاً.</p>
 </div>
+
 <div id="sub-salah" class="sub card">
 <h3>🕌 صفة الصلاة باختصار</h3>
 <p>1. تكبيرة الإحرام "الله أكبر".<br>2. قراءة الفاتحة وما تيسر من القرآن.<br>3. الركوع وقول "سبحان ربي العظيم" ثلاثاً.<br>4. السجود سجدتين وقول "سبحان ربي الأعلى" ثلاثاً.<br>5. التشهد الأخير والصلاة الإبراهيمية ثم التسليم.</p>
@@ -125,19 +144,3 @@ nav button i{font-style:normal;font-size:1.25rem}
 <h3 style="color:var(--green)">💪 تمارين منزلية بدون معدات</h3>
 <div class="check-item"><span>1. إحماء وقفز في المكان (دقيقتان)</span><input type="checkbox" id="ex-1" onchange="saveChecks('ex',5)"></div>
 <div class="check-item"><span>2. تمرين الضغط (3 × 10)</span><input type="checkbox" id="ex-2" onchange="saveChecks('ex',5)"></div>
-<div class="check-item"><span>3. تمرين السكوات (3 × 15)</span><input type="checkbox" id="ex-3" onchange="saveChecks('ex',5)"></div>
-<div class="check-item"><span>4. تمرين البلانك (3 × 30 ثانية)</span><input type="checkbox" id="ex-4" onchange="saveChecks('ex',5)"></div>
-<div class="check-item"><span>5. إطالة وتهدئة (3 دقائق)</span><input type="checkbox" id="ex-5" onchange="saveChecks('ex',5)"></div>
-</div>
-</div>
-
-<div id="tab-habits" class="tab bg-recovery">
-<div class="card">
-<h3 style="color:var(--purple)">🌱 متتبع التعافي من التدخين والعادات</h3>
-<input type="date" id="quit-date">
-<input type="number" id="daily-cost" placeholder="التكلفة اليومية للعادة (مثلاً 50)">
-<button class="btn btn-purple" onclick="saveHabit()">حفظ وتحديث العداد</button>
-<div class="grid" style="margin-top:14px">
-<div class="stat-box"><strong id="clean-days">0</strong><span>يوماً من التعافي</span></div>
-<div class="stat-box"><strong id="saved-money">0</strong><span>المال المُوفّر</span></div>
-</div>
