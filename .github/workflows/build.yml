@@ -23,9 +23,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Download Full Quran Offline Data
+      - name: Download Offline Assets (Quran, Adhan JS & Audio)
         run: |
-          curl -L "https://jsdelivr.net" -o www/quran.json
+          mkdir -p www
+          curl -fSL --retry 3 "https://githubusercontent.com" -o www/quran.json
+          curl -fSL --retry 3 "https://unpkg.com" -o www/adhan.js
+          curl -fSL --retry 3 "https://islamcan.com" -o www/adhan.mp3 || touch www/adhan.mp3
+          if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
 
       - name: Install dependencies & Build Android
         run: |
