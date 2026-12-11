@@ -52,7 +52,7 @@
 
 <div id="sub-hisn" class="sub card">
 <h3>📿 حصن المسلم</h3>
-<input type="text" placeholder="🔍 ابحث في حصن المسلم..." oninput="filterHisn(this.value)">
+<input type="text" placeholder="🔍 ابحث في جميع أبواب حصن المسلم..." oninput="filterHisn(this.value)">
 <div id="hisn-list" style="margin-top:10px"></div>
 </div>
 
@@ -73,16 +73,28 @@
 <p id="loc-status" style="color:var(--gold);text-align:center">اضغط لتحديد موقعك:</p>
 <button class="btn btn-gold" onclick="getLocationAndPrayers()">📍 تحديث الموقع والمواقيت</button>
 <div id="prayer-times-list" style="margin-top:10px"></div>
-<button class="btn btn-dark" onclick="playAdhanChime()">🔊 تجربة صوت الأذان</button>
+<button class="btn btn-dark" onclick="toggleAdhanAudio()">🔊 تشغيل / إيقاف صوت الأذان</button>
+<audio id="adhan-audio" src="adhan.mp3" preload="auto"></audio>
 </div>
 </div>
 
 <div id="tab-worship" class="tab">
 <div class="card" style="text-align:center">
 <h3>📿 السبحة الإلكترونية</h3>
+<select id="dhikr-select" onchange="changeDhikr()" style="width:100%;padding:10px;border-radius:8px;background:var(--bg);color:var(--gold);border:1px solid var(--gold);font-weight:bold;text-align:center">
+<option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ</option>
+<option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ</option>
+<option value="لَا إِلَهَ إِلَّا اللَّهُ">لَا إِلَهَ إِلَّا اللَّهُ</option>
+<option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ</option>
+<option value="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</option>
+<option value="اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</option>
+<option value="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ</option>
+<option value="لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ">لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ</option>
+</select>
+<div id="current-dhikr-text" style="color:var(--blue);font-size:1.25rem;font-weight:bold;margin-top:14px;padding:10px;background:var(--bg);border-radius:10px;border:1px solid rgba(122,162,247,.3)">سُبْحَانَ اللَّهِ</div>
 <div id="tasbih-count" class="big-num">0</div>
-<button class="btn btn-gold" onclick="addTasbih()">سبّح</button>
-<button class="btn btn-dark" onclick="resetTasbih()">تصفير</button>
+<button class="btn btn-gold" onclick="addTasbih()">اضغط للتسبيح</button>
+<button class="btn btn-dark" onclick="resetTasbih()">تصفير العداد</button>
 </div>
 <div class="card">
 <h3>💰 حاسبة زكاة المال</h3>
