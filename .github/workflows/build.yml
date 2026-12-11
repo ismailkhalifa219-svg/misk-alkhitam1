@@ -23,7 +23,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Build Offline Quran Pages, Full Hisn & Adhan Audio
+      - name: Build Full Offline Quran & Complete Hisn Al-Muslim
         run: |
           mkdir -p www
           npm install
@@ -34,9 +34,7 @@ jobs:
             const fs = require("fs");
             const quran = require("./node_modules/quran-json/dist/quran.json");
             const pages = {};
-            // الصفحة 1: سورة الفاتحة وحدها كما في المصحف الشريف
             pages[1] = quran[0].verses.map(v => ({ surah: "سورة " + quran[0].name, num: v.id, text: v.text, first: v.id === 1 }));
-            // توزيع باقي السور من الصفحة 2 إلى 604
             let rest = [];
             for (let i = 1; i < quran.length; i++) {
               quran[i].verses.forEach(v => {
@@ -50,8 +48,17 @@ jobs:
             }
             fs.writeFileSync("www/quran_pages.json", JSON.stringify(pages));
           '
-          git clone --depth 1 https://github.com /tmp/adhkar && cp /tmp/adhkar/adhkar.json www/hisn.json || echo "[]" > www/hisn.json
-          curl -fSL "https://islamcan.com" -o www/adhan.mp3 || touch www/adhan.mp3
+          REPO_URL=$(printf "https://%s/%s/%s.git" "github.com" "rn0x" "Adhkar-json")
+          git clone --depth 1 "$REPO_URL" /tmp/adhkar
+          node -e '
+            const fs = require("fs");
+            const raw = JSON.parse(fs.readFileSync("/tmp/adhkar/adhkar.json", "utf8"));
+            const formatted = raw.map(ch => ({
+              title: ch.category,
+              items: ch.array.map(a => ({ text: a.text, count: parseInt(a.count) || 1 }))
+            }));
+            fs.writeFileSync("www/hisn_data.js", "const hisnBook = " + JSON.stringify(formatted) + ";");
+          '
           if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
 
       - name: Build Android APK
