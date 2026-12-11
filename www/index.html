@@ -1,239 +1,143 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>مسك الختام</title>
-    <style>
-        :root {
-            --bg-dark: #1a1b26;
-            --card-bg: #24283b;
-            --text-main: #c0caf5;
-            --text-muted: #565f89;
-            --accent-blue: #7aa2f7;
-            --accent-gold: #e0af68;
-            --accent-green: #9ece6a;
-            --accent-purple: #bb9af7;
-            --accent-red: #f7768e;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            padding-bottom: 85px;
-            min-height: 100vh;
-            background-image: radial-gradient(circle at 50% 0%, #292e42 0%, #1a1b26 70%);
-        }
-        header {
-            background: rgba(26, 27, 38, 0.95);
-            padding: 16px;
-            text-align: center;
-            border-bottom: 2px solid var(--accent-gold);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-        header h1 { color: var(--accent-gold); font-size: 1.4rem; }
-        header p { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
-
-        .tab-content { display: none; padding: 16px; animation: fadeIn 0.25s ease; }
-        .tab-content.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-        .bg-islamic { background-image: repeating-linear-gradient(45deg, rgba(224, 175, 104, 0.03) 0px, rgba(224, 175, 104, 0.03) 2px, transparent 2px, transparent 14px); }
-        .bg-health { background-image: radial-gradient(rgba(158, 206, 106, 0.07) 1.5px, transparent 1.5px); background-size: 18px 18px; }
-        .bg-recovery { background-image: linear-gradient(135deg, rgba(187, 154, 247, 0.05) 25%, transparent 25%); background-size: 22px 22px; }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 14px;
-            border: 1px solid rgba(122, 162, 247, 0.15);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-        }
-        .card h3 { color: var(--accent-blue); margin-bottom: 10px; font-size: 1.1rem; }
-        .card p { font-size: 0.95rem; line-height: 1.75; color: #a9b1d6; }
-
-        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-        .menu-item {
-            background: var(--card-bg);
-            border: 1px solid rgba(224, 175, 104, 0.25);
-            border-radius: 12px;
-            padding: 14px 10px;
-            text-align: center;
-            cursor: pointer;
-        }
-        .menu-item span { font-size: 1.6rem; display: block; margin-bottom: 4px; }
-        .menu-item strong { color: var(--accent-gold); font-size: 0.9rem; }
-
-        .btn {
-            background: var(--accent-blue);
-            color: #1a1b26;
-            border: none;
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-weight: bold;
-            width: 100%;
-            font-size: 0.95rem;
-            margin-top: 10px;
-            cursor: pointer;
-        }
-        .btn-gold { background: var(--accent-gold); color: #1a1b26; }
-        .btn-green { background: var(--accent-green); color: #1a1b26; }
-        .btn-purple { background: var(--accent-purple); color: #1a1b26; }
-        .btn-red { background: var(--accent-red); color: #1a1b26; }
-        .btn-dark { background: #414868; color: #c0caf5; }
-
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid #414868;
-            background: #1a1b26;
-            color: var(--text-main);
-            font-size: 1rem;
-            margin-top: 8px;
-        }
-
-        .quran-text {
-            font-size: 1.35rem;
-            line-height: 2.2;
-            color: #e0af68;
-            text-align: justify;
-            background: #1a1b26;
-            padding: 16px;
-            border-radius: 12px;
-            margin-top: 12px;
-            border: 1px solid rgba(224, 175, 104, 0.2);
-        }
-        .ayah-num { color: var(--accent-blue); font-size: 1rem; margin: 0 4px; }
-
-        .dhikr-box {
-            background: #1a1b26;
-            padding: 14px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            border-right: 3px solid var(--accent-gold);
-        }
-        .dhikr-count-btn {
-            background: var(--accent-gold);
-            color: #1a1b26;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-weight: bold;
-            margin-top: 8px;
-            cursor: pointer;
-        }
-
-        .check-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.06);
-        }
-        .check-item:last-child { border-bottom: none; }
-        .check-item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent-green); }
-
-        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-        .stat-box { background: #1a1b26; padding: 14px; border-radius: 10px; text-align: center; border: 1px solid #414868; }
-        .stat-box strong { display: block; font-size: 1.5rem; color: var(--accent-purple); }
-        .stat-box span { font-size: 0.8rem; color: var(--text-muted); }
-
-        .sub-section { display: none; }
-        .sub-section.active { display: block; }
-
-        nav {
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-            background: #16161e;
-            display: flex;
-            justify-content: space-around;
-            padding: 10px 4px;
-            border-top: 1px solid #292e42;
-            z-index: 20;
-        }
-        nav button {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 0.75rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-        }
-        nav button.active { color: var(--accent-gold); font-weight: bold; }
-        nav button i { font-style: normal; font-size: 1.3rem; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مسك الختام</title>
+<style>
+:root{--bg:#1a1b26;--card:#24283b;--text:#c0caf5;--muted:#565f89;--blue:#7aa2f7;--gold:#e0af68;--green:#9ece6a;--purple:#bb9af7;--red:#f7768e}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);padding-bottom:85px;min-height:100vh}
+header{background:rgba(26,27,38,.95);padding:16px;text-align:center;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:10}
+header h1{color:var(--gold);font-size:1.4rem}
+header p{color:var(--muted);font-size:.85rem;margin-top:4px}
+.tab{display:none;padding:16px}
+.tab.active{display:block}
+.bg-islamic{background-image:repeating-linear-gradient(45deg,rgba(224,175,104,.03) 0,rgba(224,175,104,.03) 2px,transparent 2px,transparent 14px)}
+.bg-health{background-image:radial-gradient(rgba(158,206,106,.07) 1.5px,transparent 1.5px);background-size:18px 18px}
+.bg-recovery{background-image:linear-gradient(135deg,rgba(187,154,247,.05) 25%,transparent 25%);background-size:22px 22px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid rgba(122,162,247,.15)}
+.card h3{color:var(--blue);margin-bottom:10px;font-size:1.1rem}
+.card p{font-size:.95rem;line-height:1.75;color:#a9b1d6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.menu-item{background:var(--card);border:1px solid rgba(224,175,104,.25);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer}
+.menu-item span{font-size:1.6rem;display:block;margin-bottom:4px}
+.menu-item strong{color:var(--gold);font-size:.9rem}
+.btn{background:var(--blue);color:#1a1b26;border:none;padding:12px;border-radius:10px;font-weight:bold;width:100%;font-size:.95rem;margin-top:10px;cursor:pointer}
+.btn-gold{background:var(--gold)}.btn-green{background:var(--green)}.btn-purple{background:var(--purple)}.btn-dark{background:#414868;color:var(--text)}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #414868;background:var(--bg);color:var(--text);font-size:1rem;margin-top:8px}
+.quran-text{font-size:1.3rem;line-height:2.2;color:var(--gold);text-align:justify;background:var(--bg);padding:16px;border-radius:12px;margin-top:12px;border:1px solid rgba(224,175,104,.2)}
+.ayah-num{color:var(--blue);font-size:.95rem;margin:0 4px}
+.dhikr-box{background:var(--bg);padding:14px;border-radius:10px;margin-bottom:10px;border-right:3px solid var(--gold)}
+.dhikr-btn{background:var(--gold);color:#1a1b26;border:none;padding:6px 14px;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer}
+.check-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.check-item input{width:22px;height:22px;margin:0;accent-color:var(--green)}
+.stat-box{background:var(--bg);padding:14px;border-radius:10px;text-align:center;border:1px solid #414868}
+.stat-box strong{display:block;font-size:1.5rem;color:var(--purple)}
+.sub{display:none}.sub.active{display:block}
+nav{position:fixed;bottom:0;width:100%;background:#16161e;display:flex;justify-content:space-around;padding:10px 4px;border-top:1px solid #292e42;z-index:20}
+nav button{background:none;border:none;color:var(--muted);font-size:.75rem;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+nav button.active{color:var(--gold);font-weight:bold}
+nav button i{font-style:normal;font-size:1.3rem}
+</style>
 </head>
 <body>
+<header><h1>مسك الختام</h1><p>رفيقك في العبادة والصحة وبناء العادات</p></header>
 
-    <header>
-        <h1>مسك الختام</h1>
-        <p id="sub-title">رفيقك في العبادة والصحة وبناء العادات</p>
-    </header>
+<div id="tab-quran" class="tab active bg-islamic">
+<div class="grid">
+<div class="menu-item" onclick="showSub('sub-quran')"><span>📖</span><strong>القرآن الكريم</strong></div>
+<div class="menu-item" onclick="showSub('sub-hisn')"><span>📿</span><strong>حصن المسلم</strong></div>
+<div class="menu-item" onclick="showSub('sub-wudu')"><span>💧</span><strong>تعليم الوضوء</strong></div>
+<div class="menu-item" onclick="showSub('sub-salah')"><span>🕌</span><strong>تعليم الصلاة</strong></div>
+</div>
+<div id="sub-quran" class="sub active card">
+<h3>📖 المصحف الشريف كاملاً</h3>
+<select id="surah-select" onchange="loadSurah(this.value)"><option value="">-- اختر السورة للقراءة --</option></select>
+<div id="quran-display" class="quran-text">اختر سورة من القائمة أعلاه لعرض آياتها الكريمة.</div>
+</div>
+<div id="sub-hisn" class="sub card">
+<h3>📿 حصن المسلم والأذكار</h3>
+<select onchange="renderHisn(this.value)">
+<option value="sabah">أذكار الصباح</option><option value="masaa">أذكار المساء</option>
+<option value="sleep">أذكار النوم</option><option value="duas">أدعية جامعة</option>
+</select>
+<div id="hisn-list" style="margin-top:12px"></div>
+</div>
+<div id="sub-wudu" class="sub card">
+<h3>💧 خطوات الوضوء الصحيح</h3>
+<p>1. النية والتسمية بقول "بسم الله".<br>2. غسل الكفين ثلاثاً.<br>3. المضمضة والاستنشاق ثلاثاً.<br>4. غسل الوجه ثلاثاً.<br>5. غسل اليدين إلى المرفقين ثلاثاً.<br>6. مسح الرأس والأذنين مرة.<br>7. غسل الرجلين إلى الكعبين ثلاثاً.</p>
+</div>
+<div id="sub-salah" class="sub card">
+<h3>🕌 صفة الصلاة باختصار</h3>
+<p>1. تكبيرة الإحرام "الله أكبر".<br>2. قراءة الفاتحة وما تيسر من القرآن.<br>3. الركوع وقول "سبحان ربي العظيم" ثلاثاً.<br>4. السجود سجدتين وقول "سبحان ربي الأعلى" ثلاثاً.<br>5. التشهد الأخير والصلاة الإبراهيمية ثم التسليم.</p>
+</div>
+</div>
 
-    <!-- 1. تبويب القرآن وحصن المسلم وتعليم الصلاة -->
-    <div id="tab-quran" class="tab-content active bg-islamic">
-        <div class="grid-menu">
-            <div class="menu-item" onclick="showSub('sub-quran')"><span>📖</span><strong>القرآن الكريم</strong></div>
-            <div class="menu-item" onclick="showSub('sub-hisn')"><span>📿</span><strong>حصن المسلم</strong></div>
-            <div class="menu-item" onclick="showSub('sub-wudu')"><span>💧</span><strong>تعليم الوضوء</strong></div>
-            <div class="menu-item" onclick="showSub('sub-salah')"><span>🕌</span><strong>تعليم الصلاة</strong></div>
-        </div>
+<div id="tab-worship" class="tab bg-islamic">
+<div class="card" style="text-align:center">
+<h3>📿 السبحة الإلكترونية</h3>
+<select onchange="resetTasbih()"><option>سبحان الله</option><option>الحمد لله</option><option>لا إله إلا الله</option><option>الله أكبر</option><option>أستغفر الله العظيم</option><option>اللهم صلِّ وسلم على نبينا محمد</option></select>
+<div id="tasbih-count" style="font-size:3.2rem;color:var(--gold);margin:16px 0;font-weight:bold">0</div>
+<button class="btn btn-gold" onclick="addTasbih()">اضغط للتسبيح</button>
+<button class="btn btn-dark" onclick="resetTasbih()">تصفير العداد</button>
+</div>
+<div class="card">
+<h3>💰 حاسبة زكاة المال</h3>
+<input type="number" id="zakat-amount" placeholder="أدخل إجمالي المدخرات...">
+<button class="btn" onclick="calcZakat()">احسب الزكاة (2.5%)</button>
+<p id="zakat-result" style="margin-top:12px;color:var(--green);font-weight:bold"></p>
+</div>
+<div class="card">
+<h3>🌟 متتبع السنن والنوافل</h3>
+<div class="check-item"><span>ركعتا سنة الفجر</span><input type="checkbox" id="naf-1" onchange="saveChecks('naf',6)"></div>
+<div class="check-item"><span>صلاة الضحى</span><input type="checkbox" id="naf-2" onchange="saveChecks('naf',6)"></div>
+<div class="check-item"><span>سنن الظهر (4 قبلها و2 بعدها)</span><input type="checkbox" id="naf-3" onchange="saveChecks('naf',6)"></div>
+<div class="check-item"><span>ركعتان بعد المغرب</span><input type="checkbox" id="naf-4" onchange="saveChecks('naf',6)"></div>
+<div class="check-item"><span>ركعتان بعد العشاء</span><input type="checkbox" id="naf-5" onchange="saveChecks('naf',6)"></div>
+<div class="check-item"><span>صلاة الوتر</span><input type="checkbox" id="naf-6" onchange="saveChecks('naf',6)"></div>
+</div>
+</div>
 
-        <div id="sub-quran" class="sub-section active card">
-            <h3>📖 المصحف الشريف كاملاً</h3>
-            <select id="surah-select" onchange="loadSurah(this.value)">
-                <option value="">-- اختر السورة للقراءة --</option>
-            </select>
-            <div id="quran-display" class="quran-text">اختر سورة من القائمة أعلاه لعرض آياتها الكريمة.</div>
-        </div>
+<div id="tab-fitness" class="tab bg-health">
+<div class="card" style="text-align:center">
+<h3 style="color:var(--green)">⏱️ مؤقت التمرين (45 ثانية)</h3>
+<div id="workout-timer" style="font-size:3rem;color:var(--green);margin:12px 0;font-weight:bold">00:45</div>
+<button class="btn btn-green" onclick="startTimer()">ابدأ الجولة</button>
+<button class="btn btn-dark" onclick="resetTimer()">إعادة ضبط</button>
+</div>
+<div class="card">
+<h3 style="color:var(--green)">💪 تمارين منزلية بدون معدات</h3>
+<div class="check-item"><span>1. إحماء وقفز في المكان (دقيقتان)</span><input type="checkbox" id="ex-1" onchange="saveChecks('ex',5)"></div>
+<div class="check-item"><span>2. تمرين الضغط (3 × 10)</span><input type="checkbox" id="ex-2" onchange="saveChecks('ex',5)"></div>
+<div class="check-item"><span>3. تمرين السكوات (3 × 15)</span><input type="checkbox" id="ex-3" onchange="saveChecks('ex',5)"></div>
+<div class="check-item"><span>4. تمرين البلانك (3 × 30 ثانية)</span><input type="checkbox" id="ex-4" onchange="saveChecks('ex',5)"></div>
+<div class="check-item"><span>5. إطالة وتهدئة (3 دقائق)</span><input type="checkbox" id="ex-5" onchange="saveChecks('ex',5)"></div>
+</div>
+</div>
 
-        <div id="sub-hisn" class="sub-section card">
-            <h3>📿 حصن المسلم والأذكار</h3>
-            <select id="hisn-cat" onchange="renderHisn(this.value)">
-                <option value="sabah">أذكار الصباح</option>
-                <option value="masaa">أذكار المساء</option>
-                <option value="sleep">أذكار النوم</option>
-                <option value="duas">أدعية جامعة من القرآن والسنة</option>
-            </select>
-            <div id="hisn-list" style="margin-top: 12px;"></div>
-        </div>
+<div id="tab-habits" class="tab bg-recovery">
+<div class="card">
+<h3 style="color:var(--purple)">🌱 متتبع التعافي من التدخين والعادات</h3>
+<input type="date" id="quit-date">
+<input type="number" id="daily-cost" placeholder="التكلفة اليومية للعادة (مثلاً 50)">
+<button class="btn btn-purple" onclick="saveHabit()">حفظ وتحديث العداد</button>
+<div class="grid" style="margin-top:14px">
+<div class="stat-box"><strong id="clean-days">0</strong><span>يوماً من التعافي</span></div>
+<div class="stat-box"><strong id="saved-money">0</strong><span>المال المُوفّر</span></div>
+</div>
+</div>
+<div class="card">
+<h3 style="color:var(--purple)">🛡️ خطة الطوارئ عند الرغبة بالانتكاس</h3>
+<p>• توضأ وصلِّ ركعتين لتهدئة الأعصاب.<br>• اشرب كوبين من الماء البارد فوراً.<br>• تنفس بعمق (شهيق 4 ثوانٍ، حبس 7، زفير 8).</p>
+</div>
+</div>
 
-        <div id="sub-wudu" class="sub-section card">
-            <h3>💧 خطوات الوضوء الصحيح</h3>
-            <p>
-                <strong>1. النية والتسمية:</strong> تنوي بقلبك وتقول "بسم الله".<br>
-                <strong>2. غسل الكفين:</strong> ثلاث مرات مع تخليل الأصابع.<br>
-                <strong>3. المضمضة والاستنشاق:</strong> ثلاث مرات.<br>
-                <strong>4. غسل الوجه:</strong> ثلاث مرات من منبت الشعر إلى الذقن.<br>
-                <strong>5. غسل اليدين إلى المرفقين:</strong> ثلاث مرات بدءاً باليمين.<br>
-                <strong>6. مسح الرأس والأذنين:</strong> مرة واحدة.<br>
-                <strong>7. غسل الرجلين إلى الكعبين:</strong> ثلاث مرات بدءاً باليمين.
-            </p>
-        </div>
+<nav>
+<button class="active" onclick="switchTab('quran',this)"><i>🕌</i>العبادات</button>
+<button onclick="switchTab('worship',this)"><i>📿</i>التسبيح</button>
+<button onclick="switchTab('fitness',this)"><i>💪</i>التمارين</button>
+<button onclick="switchTab('habits',this)"><i>🌱</i>التعافي</button>
+</nav>
 
-        <div id="sub-salah" class="sub-section card">
-            <h3>🕌 صفة الصلاة باختصار</h3>
-            <p>
-                <strong>1. تكبيرة الإحرام:</strong> استقبال القبلة وقول "الله أكبر".<br>
-                <strong>2. قراءة الفاتحة:</strong> وما تيسر من القرآن في الركعتين الأوليين.<br>
-                <strong>3. الركوع:</strong> قول "سبحان ربي العظيم" ثلاثاً ثم الرفع.<br>
-                <strong>4. السجود:</strong> سجدتان في كل ركعة وقول "سبحان ربي الأعلى" ثلاثاً.<br>
-                <strong>5. التشهد والتسليم:</strong> قراءة التحيات والصلاة الإبراهيمية ثم التسليم يميناً ويساراً.
-            </p>
-        </div>
-    </div>
-
-    <!-- 2. تبويب التسبيح والزكاة والنوافل -->
-    <div id="tab-worship" class="tab-content bg-islamic">
-        <div class="card" style="text-align: center;">
-            <h3>📿 السبحة الإلكترونية</h3>
-            <select id="dhikr-select" onchange="resetTasbih()">
-                <option value="سبحان الله">سبحان الله</option>
+<script>
