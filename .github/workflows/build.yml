@@ -23,15 +23,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies & Offline Books
+      - name: Install dependencies & Offline Content
         run: |
           mkdir -p www
           npm install
-          npm install quran-json adhan
+          npm install quran-json adhan adhkar-json
           npm install @capacitor/assets --save-dev
           cp node_modules/quran-json/dist/quran.json www/quran.json
           cp node_modules/adhan/lib/bundles/adhan.umd.min.js www/adhan.js
-          curl -fSL "https://githubusercontent.com" -o www/hisn.json || echo "[]" > www/hisn.json
+          find node_modules/adhkar-json -name "*.json" ! -name "package.json" -exec cp {} www/hisn.json \;
           if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
 
       - name: Build Android APK
