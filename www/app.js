@@ -73,26 +73,29 @@ function backToSurahs() {
   document.getElementById('surah-list-view').style.display = 'block';
 }
 
-// كتاب حصن المسلم الكامل
+// حصن المسلم الكامل من NPM
 let fullHisnBook = [];
 fetch('hisn.json').then(r => r.json()).then(data => {
   if (Array.isArray(data)) {
     fullHisnBook = data;
-  } else if (typeof data === 'object') {
-    fullHisnBook = Object.keys(data).map((k, idx) => ({ id: idx + 1, category: k, array: data[k] }));
+  } else if (data && typeof data === 'object') {
+    const firstKey = Object.keys(data)[0];
+    if (Array.isArray(data[firstKey]) && data[firstKey][0] && data[firstKey][0].TITLE) {
+      fullHisnBook = data[firstKey];
+    } else {
+      fullHisnBook = Object.keys(data).map((k, idx) => ({ ID: idx + 1, TITLE: k, TEXT: data[k] }));
+    }
   }
   renderHisnChapters(fullHisnBook);
-}).catch(() => {
-  document.getElementById('hisn-list').innerHTML = "<p>جاري تجهيز كتاب حصن المسلم...</p>";
-});
+}).catch(() => {});
 
 function renderHisnChapters(list) {
   const container = document.getElementById('hisn-list');
   if (!container) return;
   container.innerHTML = "";
   list.forEach((chapter, idx) => {
-    const title = chapter.category || chapter.title || chapter.name || `باب رقم ${idx + 1}`;
-    const items = chapter.array || chapter.adhkar || chapter.items || [];
+    const title = chapter.TITLE || chapter.category || chapter.title || `باب ${idx + 1}`;
+    const items = chapter.TEXT || chapter.array || chapter.adhkar || [];
     const div = document.createElement('div');
     div.className = "surah-card";
     div.style.marginBottom = "8px";
@@ -105,7 +108,7 @@ function renderHisnChapters(list) {
 function filterHisnChapters(query) {
   if (!fullHisnBook.length) return;
   const filtered = fullHisnBook.filter(ch => {
-    const title = ch.category || ch.title || ch.name || "";
+    const title = ch.TITLE || ch.category || ch.title || "";
     return title.includes(query.trim());
   });
   renderHisnChapters(filtered);
@@ -113,10 +116,10 @@ function filterHisnChapters(query) {
 
 function openHisnChapter(title, items) {
   const container = document.getElementById('hisn-list');
-  container.innerHTML = `<button class="btn btn-dark" style="margin-bottom:10px" onclick="renderHisnChapters(fullHisnBook)">➡️ العودة لجميع أبواب حصن المسلم</button><h3 style="color:var(--gold);margin-bottom:10px">${title}</h3>`;
+  container.innerHTML = `<button class="btn btn-dark" style="margin-bottom:10px" onclick="renderHisnChapters(fullHisnBook)">➡️ العودة لأبواب حصن المسلم</button><h3 style="color:var(--gold);margin-bottom:10px">${title}</h3>`;
   items.forEach(item => {
-    const text = item.text || item.zekr || item.content || item.t || "";
-    const count = parseInt(item.count || item.repeat || item.c) || 1;
+    const text = item.ARABIC_TEXT || item.text || item.zekr || item.content || "";
+    const count = parseInt(item.REPEAT || item.count || item.repeat) || 1;
     const box = document.createElement('div');
     box.className = "dhikr-box";
     box.innerHTML = `<p>${text}</p><button class="dhikr-btn" onclick="decD(this)">التكرار المتبقي: ${count}</button>`;
@@ -129,6 +132,42 @@ function decD(b) {
   if (n > 1) b.innerText = "التكرار المتبقي: " + (n - 1);
   else { b.innerText = "تم بحمد الله ✓"; b.style.background = "#9ece6a"; }
 }
+
+// بطاقات النوافل المحسنة
+const nawafilList = [
+  { id: 1, name: "سنة الفجر القبلية", desc: "ركعتان خفيفتان قبل صلاة الفجر (خير من الدنيا وما فيها)" },
+  { id: 2, name: "صلاة الضحى (الأوابين)", desc: "من ركعتين إلى 8 ركعات بعد شروق الشمس بربع ساعة" },
+  { id: 3, name: "السنن الرواتب للظهر", desc: "4 ركعات قبل الظهر وركعتان بعده" },
+  { id: 4, name: "سنة المغرب البعدية", desc: "ركعتان بعد صلاة المغرب" },
+  { id: 5, name: "سنة العشاء البعدية", desc: "ركعتان بعد صلاة العشاء" },
+  { id: 6, name: "قيام الليل وصلاة الوتر", desc: "مثنى مثنى وتُختم بركعة وتر قبل الفجر" }
+];
+
+function renderNawafil() {
+  const container = document.getElementById('nawafil-cards-list');
+  if (!container) return;
+  let doneCount = 0;
+  container.innerHTML = nawafilList.map(n => {
+    const isDone = localStorage.getItem('naf_' + n.id) === 'true';
+    if (isDone) doneCount++;
+    return `<div class="nafila-card ${isDone ? 'done' : ''}" onclick="toggleNafila(${n.id})">
+      <div><strong>${n.name}</strong><br><span class="nafila-badge">${n.desc}</span></div>
+      <span style="font-size:1.4rem">${isDone ? '✅' : '⬜'}</span>
+    </div>`;
+  }).join('');
+  const pct = Math.round((doneCount / nawafilList.length) * 100);
+  const fill = document.getElementById('nafila-progress-fill');
+  const txt = document.getElementById('nafila-progress-text');
+  if (fill) fill.style.width = pct + '%';
+  if (txt) txt.innerText = `إنجازك اليوم في النوافل: ${doneCount} من ${nawafilList.length} (${pct}%)`;
+}
+
+function toggleNafila(id) {
+  const cur = localStorage.getItem('naf_' + id) === 'true';
+  localStorage.setItem('naf_' + id, !cur);
+  renderNawafil();
+}
+renderNawafil();
 
 // المواقيت والأذان
 function getLocationAndPrayers() {
@@ -151,7 +190,7 @@ function playAdhanChime() {
   osc.stop(ctx.currentTime + 0.8);
 }
 
-// السبحة والزكاة والنوافل
+// السبحة والزكاة والتمارين والتعافي
 let cnt = parseInt(localStorage.getItem('tc')) || 0;
 document.getElementById('tasbih-count').innerText = cnt;
 function addTasbih() { cnt++; document.getElementById('tasbih-count').innerText = cnt; localStorage.setItem('tc', cnt); }
@@ -159,19 +198,4 @@ function resetTasbih() { cnt = 0; document.getElementById('tasbih-count').innerT
 function calcZakat() { let a = parseFloat(document.getElementById('zakat-amount').value); document.getElementById('zakat-result').innerText = a > 0 ? "الزكاة الواجبة: " + (a * 0.025).toFixed(2) : ""; }
 function saveChecks(p, m) { for (let i = 1; i <= m; i++) localStorage.setItem(p + i, document.getElementById(p + '-' + i).checked); }
 
-// التمارين والمؤقت
 let tInt, tLeft = 45;
-function startTimer() { clearInterval(tInt); tInt = setInterval(() => { if (tLeft <= 0) { clearInterval(tInt); document.getElementById('workout-timer').innerText = "أحسنت! ✓"; return; } tLeft--; document.getElementById('workout-timer').innerText = "00:" + (tLeft < 10 ? "0" + tLeft : tLeft); }, 1000); }
-function resetTimer() { clearInterval(tInt); tLeft = 45; document.getElementById('workout-timer').innerText = "00:45"; }
-
-// التعافي
-function saveHabit() {
-  let q = document.getElementById('quit-date').value, c = parseFloat(document.getElementById('daily-cost').value) || 0;
-  if (!q) return;
-  let d = Math.max(0, Math.floor((new Date() - new Date(q)) / 864e5));
-  document.getElementById('clean-days').innerText = d;
-  document.getElementById('saved-money').innerText = (d * c).toFixed(0);
-}
-
-function showSub(id) { document.querySelectorAll('.sub').forEach(e => e.classList.remove('active')); document.getElementById(id).classList.add('active'); }
-function switchTab(id, b) { document.querySelectorAll('.tab').forEach(e => e.classList.remove('active')); document.querySelectorAll('nav button').forEach(e => e.classList.remove('active')); document.getElementById('tab-' + id).classList.add('active'); b.classList.add('active'); }
