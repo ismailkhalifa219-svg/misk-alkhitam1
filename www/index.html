@@ -52,7 +52,7 @@
 
 <div id="sub-hisn" class="sub card">
 <h3>📿 حصن المسلم</h3>
-<input type="text" placeholder="🔍 ابحث في جميع أبواب حصن المسلم..." oninput="filterHisn(this.value)">
+<input type="text" placeholder="🔍 ابحث في أبواب حصن المسلم..." oninput="filterHisn(this.value)">
 <div id="hisn-list" style="margin-top:10px"></div>
 </div>
 
@@ -73,8 +73,7 @@
 <p id="loc-status" style="color:var(--gold);text-align:center">اضغط لتحديد موقعك:</p>
 <button class="btn btn-gold" onclick="getLocationAndPrayers()">📍 تحديث الموقع والمواقيت</button>
 <div id="prayer-times-list" style="margin-top:10px"></div>
-<button class="btn btn-dark" onclick="toggleAdhanAudio()">🔊 تشغيل / إيقاف صوت الأذان</button>
-<audio id="adhan-audio" src="adhan.mp3" preload="auto"></audio>
+<button class="btn btn-dark" onclick="toggleAdhanAudio()">🔊 تجربة صوت تنبيه الأذان</button>
 </div>
 </div>
 
@@ -112,13 +111,17 @@
 
 <div id="tab-fitness" class="tab">
 <div class="card" style="text-align:center">
-<h3 style="color:var(--green)">⏱️ مؤقت الجولات (45 ثانية)</h3>
+<h3 style="color:var(--green)">⏱️ المدرب الرياضي الذكي</h3>
+<p id="timer-mode" style="color:var(--gold);font-size:.9rem;font-weight:bold">جاهز للتمرين</p>
 <div id="workout-timer" class="big-num" style="color:var(--green)">00:45</div>
-<button class="btn btn-green" onclick="startTimer()">ابدأ الجولة</button>
-<button class="btn btn-dark" onclick="resetTimer()">إعادة ضبط</button>
+<div class="row-flex">
+<button class="btn btn-green" onclick="startTimer(45)">🔥 تمرين (45ث)</button>
+<button class="btn btn-gold" onclick="startTimer(15)">⏳ راحة (15ث)</button>
+</div>
+<button class="btn btn-dark" onclick="resetTimer()">إعادة ضبط المؤقت</button>
 </div>
 <div class="card">
-<h3 style="color:var(--green)">💪 البرنامج الرياضي اليومي المصور</h3>
+<h3 style="color:var(--green)">💪 جدول التمارين اليومية المصورة</h3>
 <div id="fitness-visual-list"></div>
 </div>
 </div>
@@ -144,6 +147,7 @@
 <button onclick="switchTab('fitness',this)">💪<span>التمارين</span></button>
 <button onclick="switchTab('habits',this)">🌱<span>التعافي</span></button>
 </nav>
+<script src="hisn_data.js"></script>
 <script src="guides.js"></script>
 <script src="app.js"></script>
 </body>
