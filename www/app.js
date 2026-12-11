@@ -73,18 +73,12 @@ function backToSurahs() {
   document.getElementById('surah-list-view').style.display = 'block';
 }
 
-// حصن المسلم الكامل من NPM
 let fullHisnBook = [];
 fetch('hisn.json').then(r => r.json()).then(data => {
   if (Array.isArray(data)) {
     fullHisnBook = data;
   } else if (data && typeof data === 'object') {
-    const firstKey = Object.keys(data)[0];
-    if (Array.isArray(data[firstKey]) && data[firstKey][0] && data[firstKey][0].TITLE) {
-      fullHisnBook = data[firstKey];
-    } else {
-      fullHisnBook = Object.keys(data).map((k, idx) => ({ ID: idx + 1, TITLE: k, TEXT: data[k] }));
-    }
+    fullHisnBook = Object.keys(data).map((k, idx) => ({ ID: idx + 1, TITLE: k, TEXT: data[k] }));
   }
   renderHisnChapters(fullHisnBook);
 }).catch(() => {});
@@ -133,14 +127,13 @@ function decD(b) {
   else { b.innerText = "تم بحمد الله ✓"; b.style.background = "#9ece6a"; }
 }
 
-// بطاقات النوافل المحسنة
 const nawafilList = [
-  { id: 1, name: "سنة الفجر القبلية", desc: "ركعتان خفيفتان قبل صلاة الفجر (خير من الدنيا وما فيها)" },
-  { id: 2, name: "صلاة الضحى (الأوابين)", desc: "من ركعتين إلى 8 ركعات بعد شروق الشمس بربع ساعة" },
+  { id: 1, name: "سنة الفجر القبلية", desc: "ركعتان خفيفتان قبل صلاة الفجر" },
+  { id: 2, name: "صلاة الضحى (الأوابين)", desc: "من ركعتين إلى 8 ركعات بعد الشروق" },
   { id: 3, name: "السنن الرواتب للظهر", desc: "4 ركعات قبل الظهر وركعتان بعده" },
   { id: 4, name: "سنة المغرب البعدية", desc: "ركعتان بعد صلاة المغرب" },
   { id: 5, name: "سنة العشاء البعدية", desc: "ركعتان بعد صلاة العشاء" },
-  { id: 6, name: "قيام الليل وصلاة الوتر", desc: "مثنى مثنى وتُختم بركعة وتر قبل الفجر" }
+  { id: 6, name: "قيام الليل وصلاة الوتر", desc: "مثنى مثنى وتُختم بركعة وتر" }
 ];
 
 function renderNawafil() {
@@ -150,10 +143,7 @@ function renderNawafil() {
   container.innerHTML = nawafilList.map(n => {
     const isDone = localStorage.getItem('naf_' + n.id) === 'true';
     if (isDone) doneCount++;
-    return `<div class="nafila-card ${isDone ? 'done' : ''}" onclick="toggleNafila(${n.id})">
-      <div><strong>${n.name}</strong><br><span class="nafila-badge">${n.desc}</span></div>
-      <span style="font-size:1.4rem">${isDone ? '✅' : '⬜'}</span>
-    </div>`;
+    return `<div class="nafila-card ${isDone ? 'done' : ''}" onclick="toggleNafila(${n.id})"><div><strong>${n.name}</strong><br><span class="nafila-badge">${n.desc}</span></div><span style="font-size:1.4rem">${isDone ? '✅' : '⬜'}</span></div>`;
   }).join('');
   const pct = Math.round((doneCount / nawafilList.length) * 100);
   const fill = document.getElementById('nafila-progress-fill');
@@ -169,11 +159,11 @@ function toggleNafila(id) {
 }
 renderNawafil();
 
-// المواقيت والأذان
 function getLocationAndPrayers() {
   document.getElementById('loc-status').innerText = "جاري تحديد موقعك...";
   navigator.geolocation.getCurrentPosition(p => calcPrayers(p.coords.latitude, p.coords.longitude), () => calcPrayers(30.0444, 31.2357));
 }
+
 function calcPrayers(lat, lng) {
   if (typeof adhan === 'undefined') return;
   const pt = new adhan.PrayerTimes(new adhan.Coordinates(lat, lng), new Date(), adhan.CalculationMethod.Egyptian());
@@ -181,6 +171,7 @@ function calcPrayers(lat, lng) {
   document.getElementById('loc-status').innerText = "تم ضبط المواقيت حسب موقعك ✓";
   document.getElementById('prayer-times-list').innerHTML = `<div class="prayer-row"><span>الفجر</span><strong>${fmt(pt.fajr)}</strong></div><div class="prayer-row"><span>الظهر</span><strong>${fmt(pt.dhuhr)}</strong></div><div class="prayer-row"><span>العصر</span><strong>${fmt(pt.asr)}</strong></div><div class="prayer-row"><span>المغرب</span><strong>${fmt(pt.maghrib)}</strong></div><div class="prayer-row"><span>العشاء</span><strong>${fmt(pt.isha)}</strong></div>`;
 }
+
 function playAdhanChime() {
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   const osc = ctx.createOscillator();
@@ -190,12 +181,52 @@ function playAdhanChime() {
   osc.stop(ctx.currentTime + 0.8);
 }
 
-// السبحة والزكاة والتمارين والتعافي
 let cnt = parseInt(localStorage.getItem('tc')) || 0;
-document.getElementById('tasbih-count').innerText = cnt;
-function addTasbih() { cnt++; document.getElementById('tasbih-count').innerText = cnt; localStorage.setItem('tc', cnt); }
-function resetTasbih() { cnt = 0; document.getElementById('tasbih-count').innerText = cnt; localStorage.setItem('tc', cnt); }
-function calcZakat() { let a = parseFloat(document.getElementById('zakat-amount').value); document.getElementById('zakat-result').innerText = a > 0 ? "الزكاة الواجبة: " + (a * 0.025).toFixed(2) : ""; }
-function saveChecks(p, m) { for (let i = 1; i <= m; i++) localStorage.setItem(p + i, document.getElementById(p + '-' + i).checked); }
+const tCountEl = document.getElementById('tasbih-count');
+if (tCountEl) tCountEl.innerText = cnt;
+
+function addTasbih() {
+  cnt++;
+  document.getElementById('tasbih-count').innerText = cnt;
+  localStorage.setItem('tc', cnt);
+}
+
+function resetTasbih() {
+  cnt = 0;
+  document.getElementById('tasbih-count').innerText = cnt;
+  localStorage.setItem('tc', cnt);
+}
+
+function calcZakat() {
+  let a = parseFloat(document.getElementById('zakat-amount').value);
+  document.getElementById('zakat-result').innerText = a > 0 ? "الزكاة الواجبة: " + (a * 0.025).toFixed(2) : "";
+}
+
+function saveChecks(p, m) {
+  for (let i = 1; i <= m; i++) {
+    const el = document.getElementById(p + '-' + i);
+    if (el) localStorage.setItem(p + i, el.checked);
+  }
+}
 
 let tInt, tLeft = 45;
+function startTimer() {
+  clearInterval(tInt);
+  tInt = setInterval(() => {
+    if (tLeft <= 0) {
+      clearInterval(tInt);
+      document.getElementById('workout-timer').innerText = "أحسنت! ✓";
+      return;
+    }
+    tLeft--;
+    document.getElementById('workout-timer').innerText = "00:" + (tLeft < 10 ? "0" + tLeft : tLeft);
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(tInt);
+  tLeft = 45;
+  document.getElementById('workout-timer').innerText = "00:45";
+}
+
+function saveHabit() {
