@@ -23,7 +23,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Build Offline Quran, Full Hisn & Real Human Adhan
+      - name: Build Offline Quran, Full Hisn & Copy Adhan Audio
         run: |
           mkdir -p www
           npm install
@@ -59,9 +59,7 @@ jobs:
             }));
             fs.writeFileSync("www/hisn_data.js", "const hisnBook = " + JSON.stringify(formatted) + ";");
           '
-          ADHAN_REPO=$(printf "https://%s/%s/%s.git" "github.com" "yassine-ch" "Adhan-Audio")
-          git clone --depth 1 "$ADHAN_REPO" /tmp/adhan_audio || true
-          find /tmp/adhan_audio -name "*.mp3" | head -n 1 | xargs -I {} cp {} www/adhan.mp3 || true
+          if [ -f "adhan.mp3" ]; then cp adhan.mp3 www/adhan.mp3; fi
           if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
 
       - name: Build Android APK
