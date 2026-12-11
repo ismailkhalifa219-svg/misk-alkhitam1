@@ -8,7 +8,6 @@
         :root {
             --bg-dark: #1a1b26;
             --card-bg: #24283b;
-            --card-hover: #292e42;
             --text-main: #c0caf5;
             --text-muted: #565f89;
             --accent-blue: #7aa2f7;
@@ -33,7 +32,6 @@
             position: sticky;
             top: 0;
             z-index: 10;
-            backdrop-filter: blur(8px);
         }
         header h1 { color: var(--accent-gold); font-size: 1.4rem; }
         header p { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
@@ -42,7 +40,6 @@
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* خلفيات مخصصة لكل تبويب */
         .bg-islamic {
             background-image: repeating-linear-gradient(45deg, rgba(224, 175, 104, 0.03) 0px, rgba(224, 175, 104, 0.03) 2px, transparent 2px, transparent 14px);
         }
@@ -63,36 +60,33 @@
             border: 1px solid rgba(122, 162, 247, 0.15);
             box-shadow: 0 4px 12px rgba(0,0,0,0.25);
         }
-        .card h3 { color: var(--accent-blue); margin-bottom: 10px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
-        .card p { font-size: 0.92rem; line-height: 1.65; color: #a9b1d6; }
+        .card h3 { color: var(--accent-blue); margin-bottom: 10px; font-size: 1.1rem; }
+        .card p { font-size: 0.95rem; line-height: 1.75; color: #a9b1d6; }
 
-        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
         .menu-item {
             background: var(--card-bg);
             border: 1px solid rgba(224, 175, 104, 0.25);
             border-radius: 12px;
-            padding: 16px 12px;
+            padding: 14px 10px;
             text-align: center;
             cursor: pointer;
-            transition: transform 0.1s;
         }
-        .menu-item:active { transform: scale(0.97); }
-        .menu-item span { font-size: 1.8rem; display: block; margin-bottom: 6px; }
-        .menu-item strong { color: var(--accent-gold); font-size: 0.95rem; }
+        .menu-item span { font-size: 1.6rem; display: block; margin-bottom: 4px; }
+        .menu-item strong { color: var(--accent-gold); font-size: 0.9rem; }
 
         .btn {
             background: var(--accent-blue);
             color: #1a1b26;
             border: none;
-            padding: 12px 20px;
+            padding: 12px 16px;
             border-radius: 10px;
             font-weight: bold;
             width: 100%;
-            font-size: 1rem;
+            font-size: 0.95rem;
             margin-top: 10px;
             cursor: pointer;
         }
-        .btn:active { opacity: 0.85; }
         .btn-gold { background: var(--accent-gold); color: #1a1b26; }
         .btn-dark { background: #414868; color: #c0caf5; }
 
@@ -107,6 +101,37 @@
             margin-top: 8px;
         }
 
+        .quran-text {
+            font-size: 1.35rem;
+            line-height: 2.2;
+            color: #e0af68;
+            text-align: justify;
+            background: #1a1b26;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 12px;
+            border: 1px solid rgba(224, 175, 104, 0.2);
+        }
+        .ayah-num { color: var(--accent-blue); font-size: 1rem; margin: 0 4px; }
+
+        .dhikr-box {
+            background: #1a1b26;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-right: 3px solid var(--accent-gold);
+        }
+        .dhikr-count-btn {
+            background: var(--accent-gold);
+            color: #1a1b26;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
         .check-item {
             display: flex;
             align-items: center;
@@ -115,7 +140,7 @@
             border-bottom: 1px solid rgba(255,255,255,0.06);
         }
         .check-item:last-child { border-bottom: none; }
-        .check-item input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent-green); }
+        .check-item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent-green); }
 
         .sub-section { display: none; }
         .sub-section.active { display: block; }
@@ -162,16 +187,28 @@
             <div class="menu-item" onclick="showSub('sub-salah')"><span>🕌</span><strong>تعليم الصلاة</strong></div>
         </div>
 
+        <!-- القرآن الكريم -->
         <div id="sub-quran" class="sub-section active card">
-            <h3>📖 القرآن الكريم</h3>
-            <p>جارٍ تجهيز المصحف الشريف كاملاً بالقراءة بدون إنترنت للمرحلة القادمة.</p>
+            <h3>📖 المصحف الشريف كاملاً</h3>
+            <select id="surah-select" onchange="loadSurah(this.value)">
+                <option value="">-- اختر السورة للقراءة --</option>
+            </select>
+            <div id="quran-display" class="quran-text">اختر سورة من القائمة أعلاه لعرض آياتها الكريمة.</div>
         </div>
 
+        <!-- حصن المسلم -->
         <div id="sub-hisn" class="sub-section card">
-            <h3>📿 حصن المسلم</h3>
-            <p>سيتم إدراج جميع أذكار الصباح والمساء والنوم واليوم والليلة كاملة في التحديث القادم.</p>
+            <h3>📿 حصن المسلم والأذكار</h3>
+            <select id="hisn-cat" onchange="renderHisn(this.value)">
+                <option value="sabah">أذكار الصباح</option>
+                <option value="masaa">أذكار المساء</option>
+                <option value="sleep">أذكار النوم</option>
+                <option value="duas">أدعية جامعة من القرآن والسنة</option>
+            </select>
+            <div id="hisn-list" style="margin-top: 12px;"></div>
         </div>
 
+        <!-- تعليم الوضوء -->
         <div id="sub-wudu" class="sub-section card">
             <h3>💧 خطوات الوضوء الصحيح</h3>
             <p>
@@ -185,6 +222,7 @@
             </p>
         </div>
 
+        <!-- تعليم الصلاة -->
         <div id="sub-salah" class="sub-section card">
             <h3>🕌 صفة الصلاة باختصار</h3>
             <p>
@@ -201,7 +239,7 @@
     <div id="tab-worship" class="tab-content bg-islamic">
         <div class="card" style="text-align: center;">
             <h3>📿 السبحة الإلكترونية</h3>
-            <select id="dhikr-select" onchange="changeDhikr()">
+            <select id="dhikr-select" onchange="resetTasbih()">
                 <option value="سبحان الله">سبحان الله</option>
                 <option value="الحمد لله">الحمد لله</option>
                 <option value="لا إله إلا الله">لا إله إلا الله</option>
@@ -209,21 +247,3 @@
                 <option value="أستغفر الله العظيم">أستغفر الله العظيم</option>
                 <option value="اللهم صلِّ وسلم على نبينا محمد">الصلاة على النبي ﷺ</option>
             </select>
-            <div id="tasbih-count" style="font-size: 3.2rem; color: var(--accent-gold); margin: 16px 0; font-weight: bold;">0</div>
-            <button class="btn btn-gold" onclick="addTasbih()">اضغط للتسبيح</button>
-            <button class="btn btn-dark" onclick="resetTasbih()">تصفير العداد</button>
-        </div>
-
-        <div class="card">
-            <h3>💰 حاسبة زكاة المال</h3>
-            <p>أدخل إجمالي المدخرات التي مر عليها عام هجري كامل (إذا بلغت النصاب):</p>
-            <input type="number" id="zakat-amount" placeholder="المبلغ المدخر بالعملة المحلية...">
-            <button class="btn" onclick="calcZakat()">احسب مقدار الزكاة (2.5%)</button>
-            <p id="zakat-result" style="margin-top: 12px; color: var(--accent-green); font-weight: bold;"></p>
-        </div>
-
-        <div class="card">
-            <h3>🌟 متتبع السنن والنوافل اليومية</h3>
-            <div class="check-item"><span>ركعتا سنة الفجر</span><input type="checkbox" id="naf-1" onchange="saveNafila()"></div>
-            <div class="check-item"><span>صلاة الضحى (ركعتان فأكثر)</span><input type="checkbox" id="naf-2" onchange="saveNafila()"></div>
-            <div class="check-item"><span>4 ركعات قبل الظهر وركعتان بعده</span><input type="checkbox" id="naf-3" onchange="saveNafila()"></div>
