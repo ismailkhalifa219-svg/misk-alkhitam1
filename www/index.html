@@ -8,9 +8,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="outer-frame">
 <header>
 <img src="icon.png" onerror="this.style.display='none'">
-<div><h1 class="ornate-title">﴿ مُـسْـكُ الْـخِـتَـامِ ﴾</h1><span class="tag">تصميم إسماعيل خليفة</span></div>
+<div><h1 class="title">﴿ مُـسْـكُ الْـخِـتَـامِ ﴾</h1><span class="tag">تصميم إسماعيل خليفة</span></div>
 </header>
 
 <div id="tab-quran" class="tab active">
@@ -24,13 +25,13 @@
 <div id="sub-quran" class="sub active card">
 <div id="surah-list-view">
 <h3>📖 المصحف الشريف والورد اليومي</h3>
-<p id="wird-status" style="color:var(--green);font-size:.85rem;text-align:center"></p>
+<p id="wird-status" class="green-txt"></p>
 <button class="btn btn-gold" onclick="openMushafPage(currentPage)">🔖 متابعة الورد اليومي</button>
 <div class="row-flex">
 <input type="number" id="jump-page" placeholder="رقم الصفحة (1-604)...">
 <button class="btn" style="width:35%" onclick="openMushafPage(parseInt(document.getElementById('jump-page').value))">انتقال</button>
 </div>
-<h3 style="margin-top:14px">فهرس السور (114 سورة)</h3>
+<h3 style="margin-top:12px">فهرس السور (114 سورة)</h3>
 <div id="surah-grid" class="grid"></div>
 </div>
 <div id="surah-reader-view" style="display:none">
@@ -43,15 +44,15 @@
 <div id="quran-display" class="quran-text"></div>
 </div>
 <div class="row-flex">
-<button class="btn" onclick="openMushafPage(currentPage + 1)">⬅️ التالية</button>
-<button class="btn btn-dark" onclick="openMushafPage(currentPage - 1)">السابقة ➡️</button>
+<button class="btn" onclick="openMushafPage(currentPage+1)">⬅️ التالية</button>
+<button class="btn btn-dark" onclick="openMushafPage(currentPage-1)">السابقة ➡️</button>
 </div>
 </div>
 </div>
 
 <div id="sub-hisn" class="sub card">
 <h3>📿 حصن المسلم</h3>
-<input type="text" placeholder="🔍 ابحث في أبواب حصن المسلم..." oninput="filterHisnChapters(this.value)">
+<input type="text" placeholder="🔍 ابحث في حصن المسلم..." oninput="filterHisn(this.value)">
 <div id="hisn-list" style="margin-top:10px"></div>
 </div>
 
@@ -87,15 +88,13 @@
 <h3>💰 حاسبة زكاة المال</h3>
 <input type="number" id="zakat-amount" placeholder="أدخل إجمالي المدخرات...">
 <button class="btn" onclick="calcZakat()">احسب الزكاة (2.5%)</button>
-<p id="zakat-result" style="margin-top:8px;color:var(--green);text-align:center;font-weight:bold"></p>
+<p id="zakat-result" class="green-txt"></p>
 </div>
 <div class="card">
 <h3>🌟 متتبع السنن والنوافل</h3>
-<div class="check-item"><span>ركعتا سنة الفجر</span><input type="checkbox" id="naf-1" onchange="saveChecks('naf',5)"></div>
-<div class="check-item"><span>صلاة الضحى</span><input type="checkbox" id="naf-2" onchange="saveChecks('naf',5)"></div>
-<div class="check-item"><span>السنن الرواتب</span><input type="checkbox" id="naf-3" onchange="saveChecks('naf',5)"></div>
-<div class="check-item"><span>قيام الليل</span><input type="checkbox" id="naf-4" onchange="saveChecks('naf',5)"></div>
-<div class="check-item"><span>صلاة الوتر</span><input type="checkbox" id="naf-5" onchange="saveChecks('naf',5)"></div>
+<p id="nafila-progress-text" class="green-txt"></p>
+<div class="progress-bar"><div id="nafila-progress-fill" class="progress-fill"></div></div>
+<div id="nawafil-cards-list"></div>
 </div>
 </div>
 
@@ -121,6 +120,7 @@
 <div class="grid" style="margin-top:10px">
 <div class="stat-box"><strong id="clean-days">0</strong><span>يوماً</span></div>
 <div class="stat-box"><strong id="saved-money">0</strong><span>المال الموفر</span></div>
+</div>
 </div>
 </div>
 </div>
