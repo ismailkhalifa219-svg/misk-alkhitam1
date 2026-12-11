@@ -85,8 +85,7 @@ nav button i{font-style:normal;font-size:1.25rem}
 <p id="loc-status" style="font-size:.85rem;color:var(--gold);margin-bottom:10px">اضغط لتحديد موقعك وحساب المواقيت بدقة:</p>
 <button class="btn btn-gold" onclick="getLocationAndPrayers()">📍 تحديث الموقع ومواقيت الصلاة</button>
 <div id="prayer-times-list" style="margin-top:14px"></div>
-<button class="btn btn-dark" onclick="testAdhan()">🔊 تجربة صوت الأذان / إيقاف الصوت</button>
-<audio id="adhan-audio" src="adhan.mp3" preload="auto"></audio>
+<button class="btn btn-dark" onclick="playAdhanChime()">🔊 تجربة صوت تنبيه الأذان</button>
 </div>
 </div>
 
@@ -140,3 +139,5 @@ nav button i{font-style:normal;font-size:1.25rem}
 <button class="btn btn-purple" onclick="saveHabit()">حفظ وتحديث العداد</button>
 <div class="grid" style="margin-top:14px">
 <div class="stat-box"><strong id="clean-days">0</strong><span>يوماً من التعافي</span></div>
+<div class="stat-box"><strong id="saved-money">0</strong><span>المال المُوفّر</span></div>
+</div>
