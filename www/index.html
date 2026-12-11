@@ -40,17 +40,9 @@
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        .bg-islamic {
-            background-image: repeating-linear-gradient(45deg, rgba(224, 175, 104, 0.03) 0px, rgba(224, 175, 104, 0.03) 2px, transparent 2px, transparent 14px);
-        }
-        .bg-health {
-            background-image: radial-gradient(rgba(158, 206, 106, 0.07) 1.5px, transparent 1.5px);
-            background-size: 18px 18px;
-        }
-        .bg-recovery {
-            background-image: linear-gradient(135deg, rgba(187, 154, 247, 0.05) 25%, transparent 25%);
-            background-size: 22px 22px;
-        }
+        .bg-islamic { background-image: repeating-linear-gradient(45deg, rgba(224, 175, 104, 0.03) 0px, rgba(224, 175, 104, 0.03) 2px, transparent 2px, transparent 14px); }
+        .bg-health { background-image: radial-gradient(rgba(158, 206, 106, 0.07) 1.5px, transparent 1.5px); background-size: 18px 18px; }
+        .bg-recovery { background-image: linear-gradient(135deg, rgba(187, 154, 247, 0.05) 25%, transparent 25%); background-size: 22px 22px; }
 
         .card {
             background: var(--card-bg);
@@ -88,6 +80,9 @@
             cursor: pointer;
         }
         .btn-gold { background: var(--accent-gold); color: #1a1b26; }
+        .btn-green { background: var(--accent-green); color: #1a1b26; }
+        .btn-purple { background: var(--accent-purple); color: #1a1b26; }
+        .btn-red { background: var(--accent-red); color: #1a1b26; }
         .btn-dark { background: #414868; color: #c0caf5; }
 
         input, select {
@@ -142,6 +137,11 @@
         .check-item:last-child { border-bottom: none; }
         .check-item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent-green); }
 
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+        .stat-box { background: #1a1b26; padding: 14px; border-radius: 10px; text-align: center; border: 1px solid #414868; }
+        .stat-box strong { display: block; font-size: 1.5rem; color: var(--accent-purple); }
+        .stat-box span { font-size: 0.8rem; color: var(--text-muted); }
+
         .sub-section { display: none; }
         .sub-section.active { display: block; }
 
@@ -187,7 +187,6 @@
             <div class="menu-item" onclick="showSub('sub-salah')"><span>🕌</span><strong>تعليم الصلاة</strong></div>
         </div>
 
-        <!-- القرآن الكريم -->
         <div id="sub-quran" class="sub-section active card">
             <h3>📖 المصحف الشريف كاملاً</h3>
             <select id="surah-select" onchange="loadSurah(this.value)">
@@ -196,7 +195,6 @@
             <div id="quran-display" class="quran-text">اختر سورة من القائمة أعلاه لعرض آياتها الكريمة.</div>
         </div>
 
-        <!-- حصن المسلم -->
         <div id="sub-hisn" class="sub-section card">
             <h3>📿 حصن المسلم والأذكار</h3>
             <select id="hisn-cat" onchange="renderHisn(this.value)">
@@ -208,7 +206,6 @@
             <div id="hisn-list" style="margin-top: 12px;"></div>
         </div>
 
-        <!-- تعليم الوضوء -->
         <div id="sub-wudu" class="sub-section card">
             <h3>💧 خطوات الوضوء الصحيح</h3>
             <p>
@@ -222,7 +219,6 @@
             </p>
         </div>
 
-        <!-- تعليم الصلاة -->
         <div id="sub-salah" class="sub-section card">
             <h3>🕌 صفة الصلاة باختصار</h3>
             <p>
@@ -241,9 +237,3 @@
             <h3>📿 السبحة الإلكترونية</h3>
             <select id="dhikr-select" onchange="resetTasbih()">
                 <option value="سبحان الله">سبحان الله</option>
-                <option value="الحمد لله">الحمد لله</option>
-                <option value="لا إله إلا الله">لا إله إلا الله</option>
-                <option value="الله أكبر">الله أكبر</option>
-                <option value="أستغفر الله العظيم">أستغفر الله العظيم</option>
-                <option value="اللهم صلِّ وسلم على نبينا محمد">الصلاة على النبي ﷺ</option>
-            </select>
