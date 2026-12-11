@@ -27,11 +27,11 @@ jobs:
         run: |
           mkdir -p www
           npm install
-          npm install quran-json adhan adhkar-json
+          npm install quran-json adhan
           npm install @capacitor/assets --save-dev
           cp node_modules/quran-json/dist/quran.json www/quran.json
           cp node_modules/adhan/lib/bundles/adhan.umd.min.js www/adhan.js
-          find node_modules/adhkar-json -name "*.json" ! -name "package.json" -exec cp {} www/hisn.json \;
+          git clone --depth 1 https://github.com /tmp/adhkar && cp /tmp/adhkar/adhkar.json www/hisn.json || echo "[]" > www/hisn.json
           if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
 
       - name: Build Android APK
