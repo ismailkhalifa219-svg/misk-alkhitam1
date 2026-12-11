@@ -10,7 +10,7 @@
 <body>
 <header>
 <img src="icon.png" onerror="this.style.display='none'">
-<div><h1>مسك الختام</h1><span class="tag">تصميم إسماعيل خليفة</span></div>
+<div><h1 class="ornate-title">﴿ مُـسْـكُ الْـخِـتَـامِ ﴾</h1><span class="tag">تصميم إسماعيل خليفة</span></div>
 </header>
 
 <div id="tab-quran" class="tab active">
@@ -24,13 +24,13 @@
 <div id="sub-quran" class="sub active card">
 <div id="surah-list-view">
 <h3>📖 المصحف الشريف والورد اليومي</h3>
-<p id="wird-status" style="color:var(--green);font-size:.85rem"></p>
+<p id="wird-status" style="color:var(--green);font-size:.85rem;text-align:center"></p>
 <button class="btn btn-gold" onclick="openMushafPage(currentPage)">🔖 متابعة الورد اليومي</button>
 <div class="row-flex">
 <input type="number" id="jump-page" placeholder="رقم الصفحة (1-604)...">
 <button class="btn" style="width:35%" onclick="openMushafPage(parseInt(document.getElementById('jump-page').value))">انتقال</button>
 </div>
-<h3 style="margin-top:12px">فهرس السور (114 سورة)</h3>
+<h3 style="margin-top:14px">فهرس السور (114 سورة)</h3>
 <div id="surah-grid" class="grid"></div>
 </div>
 <div id="surah-reader-view" style="display:none">
@@ -50,36 +50,26 @@
 </div>
 
 <div id="sub-hisn" class="sub card">
-<h3>📿 كتاب حصن المسلم كاملاً</h3>
+<h3>📿 حصن المسلم</h3>
 <input type="text" placeholder="🔍 ابحث في أبواب حصن المسلم..." oninput="filterHisnChapters(this.value)">
 <div id="hisn-list" style="margin-top:10px"></div>
 </div>
 
 <div id="sub-wudu" class="sub card">
-<h3>💧 صفة الوضوء المصورة</h3>
-<div class="step-box"><span>🤲</span><div><strong>1. النية والتسمية:</strong> تنوي بقلبك وتقول "بسم الله".</div></div>
-<div class="step-box"><span>👐</span><div><strong>2. غسل الكفين:</strong> ثلاث مرات مع تخليل الأصابع.</div></div>
-<div class="step-box"><span>💦</span><div><strong>3. المضمضة والاستنشاق:</strong> ثلاث مرات بكف واحدة.</div></div>
-<div class="step-box"><span>😊</span><div><strong>4. غسل الوجه:</strong> ثلاث مرات من منبت الشعر للذقن.</div></div>
-<div class="step-box"><span>💪</span><div><strong>5. غسل اليدين للمرفقين:</strong> ثلاثاً باليمنى ثم اليسرى.</div></div>
-<div class="step-box"><span>💆</span><div><strong>6. مسح الرأس والأذنين:</strong> مرة واحدة.</div></div>
-<div class="step-box"><span>🦶</span><div><strong>7. غسل الرجلين للكعبين:</strong> ثلاثاً باليمنى ثم اليسرى.</div></div>
+<h3>💧 تعليم الوضوء المصور</h3>
+<div id="wudu-visual-list"></div>
 </div>
 
 <div id="sub-salah" class="sub card">
-<h3>🕌 صفة الصلاة بالتفصيل</h3>
-<div class="step-box"><span>🧍</span><div><strong>1. تكبيرة الإحرام:</strong> استقبال القبلة وقول "الله أكبر".</div></div>
-<div class="step-box"><span>📖</span><div><strong>2. قراءة الفاتحة:</strong> وما تيسر من القرآن في الركعتين الأوليين.</div></div>
-<div class="step-box"><span>🙇</span><div><strong>3. الركوع:</strong> قول "سبحان ربي العظيم" ثلاثاً ثم الاعتدال.</div></div>
-<div class="step-box"><span>🧎</span><div><strong>4. السجود:</strong> سجدتان وقول "سبحان ربي الأعلى" ثلاثاً.</div></div>
-<div class="step-box"><span>☝️</span><div><strong>5. التشهد والتسليم:</strong> التحيات والصلاة الإبراهيمية ثم التسليم.</div></div>
+<h3>🕌 تعليم الصلاة المصور والتشهد الكامل</h3>
+<div id="salah-visual-list"></div>
 </div>
 </div>
 
 <div id="tab-prayer" class="tab">
 <div class="card">
 <h3>🕌 مواقيت الصلاة والأذان</h3>
-<p id="loc-status" style="color:var(--gold)">اضغط لتحديد موقعك:</p>
+<p id="loc-status" style="color:var(--gold);text-align:center">اضغط لتحديد موقعك:</p>
 <button class="btn btn-gold" onclick="getLocationAndPrayers()">📍 تحديث الموقع والمواقيت</button>
 <div id="prayer-times-list" style="margin-top:10px"></div>
 <button class="btn btn-dark" onclick="playAdhanChime()">🔊 تجربة صوت الأذان</button>
@@ -97,7 +87,7 @@
 <h3>💰 حاسبة زكاة المال</h3>
 <input type="number" id="zakat-amount" placeholder="أدخل إجمالي المدخرات...">
 <button class="btn" onclick="calcZakat()">احسب الزكاة (2.5%)</button>
-<p id="zakat-result" style="margin-top:8px;color:var(--green)"></p>
+<p id="zakat-result" style="margin-top:8px;color:var(--green);text-align:center;font-weight:bold"></p>
 </div>
 <div class="card">
 <h3>🌟 متتبع السنن والنوافل</h3>
@@ -117,19 +107,14 @@
 <button class="btn btn-dark" onclick="resetTimer()">إعادة ضبط</button>
 </div>
 <div class="card">
-<h3 style="color:var(--green)">💪 البرنامج الرياضي اليومي</h3>
-<div class="check-item"><span>1. إحماء وقفز (دقيقتان)</span><input type="checkbox" id="ex-1" onchange="saveChecks('ex',6)"></div>
-<div class="check-item"><span>2. تمرين الضغط (3×12)</span><input type="checkbox" id="ex-2" onchange="saveChecks('ex',6)"></div>
-<div class="check-item"><span>3. تمرين السكوات (3×15)</span><input type="checkbox" id="ex-3" onchange="saveChecks('ex',6)"></div>
-<div class="check-item"><span>4. تمرين الطعن (3×10)</span><input type="checkbox" id="ex-4" onchange="saveChecks('ex',6)"></div>
-<div class="check-item"><span>5. تمرين البلانك (45 ثانية)</span><input type="checkbox" id="ex-5" onchange="saveChecks('ex',6)"></div>
-<div class="check-item"><span>6. إطالة وتهدئة (3 دقائق)</span><input type="checkbox" id="ex-6" onchange="saveChecks('ex',6)"></div>
+<h3 style="color:var(--green)">💪 البرنامج الرياضي اليومي المصور</h3>
+<div id="fitness-visual-list"></div>
 </div>
 </div>
 
 <div id="tab-habits" class="tab">
 <div class="card">
-<h3 style="color:var(--purple)">🌱 التعافي من التدخين والعادات</h3>
+<h3>🌱 التعافي من التدخين والعادات</h3>
 <input type="date" id="quit-date">
 <input type="number" id="daily-cost" placeholder="التكلفة اليومية...">
 <button class="btn btn-purple" onclick="saveHabit()">حفظ العداد</button>
@@ -147,6 +132,7 @@
 <button onclick="switchTab('fitness',this)">💪<span>التمارين</span></button>
 <button onclick="switchTab('habits',this)">🌱<span>التعافي</span></button>
 </nav>
+<script src="guides.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
