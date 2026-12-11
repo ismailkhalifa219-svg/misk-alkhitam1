@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>مسك الختام</title>
-<script src="https://jsdelivr.net"></script>
+<script src="adhan.js"></script>
 <style>
 :root{--bg:#1a1b26;--card:#24283b;--text:#c0caf5;--muted:#565f89;--blue:#7aa2f7;--gold:#e0af68;--green:#9ece6a;--purple:#bb9af7;--red:#f7768e}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -45,11 +45,10 @@ nav button i{font-style:normal;font-size:1.25rem}
 </head>
 <body>
 <header>
-<img src="../icon.png" onerror="this.style.display='none'" alt="شعار مسك الختام">
+<img src="icon.png" onerror="this.style.display='none'" alt="شعار مسك الختام">
 <div><h1>مسك الختام</h1><p>رفيقك في العبادة والصحة وبناء العادات</p></div>
 </header>
 
-<!-- 1. العبادات والقرآن الأوفلاين -->
 <div id="tab-quran" class="tab active bg-islamic">
 <div class="grid">
 <div class="menu-item" onclick="showSub('sub-quran')"><span>📖</span><strong>القرآن الكريم</strong></div>
@@ -80,7 +79,6 @@ nav button i{font-style:normal;font-size:1.25rem}
 </div>
 </div>
 
-<!-- 2. مواقيت الصلاة والأذان -->
 <div id="tab-prayer" class="tab bg-islamic">
 <div class="card">
 <h3>🕌 مواقيت الصلاة وتنبيه الأذان</h3>
@@ -88,11 +86,10 @@ nav button i{font-style:normal;font-size:1.25rem}
 <button class="btn btn-gold" onclick="getLocationAndPrayers()">📍 تحديث الموقع ومواقيت الصلاة</button>
 <div id="prayer-times-list" style="margin-top:14px"></div>
 <button class="btn btn-dark" onclick="testAdhan()">🔊 تجربة صوت الأذان / إيقاف الصوت</button>
-<audio id="adhan-audio" src="https://islamcan.com" preload="auto"></audio>
+<audio id="adhan-audio" src="adhan.mp3" preload="auto"></audio>
 </div>
 </div>
 
-<!-- 3. التسبيح والزكاة والنوافل -->
 <div id="tab-worship" class="tab bg-islamic">
 <div class="card" style="text-align:center">
 <h3>📿 السبحة الإلكترونية</h3>
@@ -118,7 +115,6 @@ nav button i{font-style:normal;font-size:1.25rem}
 </div>
 </div>
 
-<!-- 4. التمارين المنزلية -->
 <div id="tab-fitness" class="tab bg-health">
 <div class="card" style="text-align:center">
 <h3 style="color:var(--green)">⏱️ مؤقت التمرين (45 ثانية)</h3>
@@ -136,8 +132,11 @@ nav button i{font-style:normal;font-size:1.25rem}
 </div>
 </div>
 
-<!-- 5. التعافي من التدخين والعادات -->
 <div id="tab-habits" class="tab bg-recovery">
 <div class="card">
 <h3 style="color:var(--purple)">🌱 متتبع التعافي من التدخين والعادات</h3>
 <input type="date" id="quit-date">
+<input type="number" id="daily-cost" placeholder="التكلفة اليومية للعادة (مثلاً 50)">
+<button class="btn btn-purple" onclick="saveHabit()">حفظ وتحديث العداد</button>
+<div class="grid" style="margin-top:14px">
+<div class="stat-box"><strong id="clean-days">0</strong><span>يوماً من التعافي</span></div>
