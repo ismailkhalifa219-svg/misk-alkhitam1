@@ -417,17 +417,67 @@ function calcHabitStats(qDate, dCost) {
 function switchTab(id, btn) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
-  btn.classList.add('active');
+  const target = document.getElementById('tab-' + id);
+  if (target) target.classList.add('active');
+  if (btn) btn.classList.add('active');
   window.scrollTo(0, 0);
 }
 
 function showSub(id) {
   document.querySelectorAll('.sub').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
 }
 
-// حلقة التحديث كل ثانية (للأذان والعد التنازلي الرمضاني)
 setInterval(() => {
   const n = new Date();
+  const hh = n.getHours().toString().padStart(2, '0');
+  const mm = n.getMinutes().toString().padStart(2, '0');
+  const c = hh + ":" + mm;
+  if (Object.values(todayPrayers).includes(c) && n.getSeconds() === 0) {
+    toggleAdhanAudio();
+  }
+  updateRamadanCountdown();
+}, 1000);
+
+async function initAppData() {
+  renderSurahs();
+  const savedPage = await getData('wirdPage');
+  if (savedPage) { currentPage = parseInt(savedPage); updateWird(); }
+
+  const savedCnt = await getData('tc');
+  if (savedCnt) {
+    cnt = parseInt(savedCnt);
+    const tEl = document.getElementById('tasbih-count');
+    if (tEl) tEl.innerText = cnt;
+  }
+
+  const savedLat = await getData('lat');
+  const savedLng = await getData('lng');
+  if (savedLat && savedLng) {
+    calcP(parseFloat(savedLat), parseFloat(savedLng));
+  } else {
+    calcP(30.0444, 31.2357);
+  }
+
+  const savedQDate = await getData('quitDate');
+  const savedDCost = await getData('dailyCost');
+  if (savedQDate) {
+    const qInput = document.getElementById('quit-date');
+    const cInput = document.getElementById('daily-cost');
+    if (qInput) qInput.value = savedQDate;
+    if (cInput) cInput.value = savedDCost || "";
+    calcHabitStats(savedQDate, parseFloat(savedDCost));
+  }
+
+  await renderNawafil();
+  await renderRamadan();
+  scheduleAllNotifications();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAppData);
+} else {
+  initAppData();
+}
 
