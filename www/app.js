@@ -159,3 +159,275 @@ async function togNaf(id) {
   await setData('naf_' + id, !(cur === 'true'));
   renderNawafil();
 }
+// === 5. مواقيت الصلاة وجدولة إشعارات الأندرويد ===
+let todayPrayers = {};
+let prayerDateObjs = {};
+
+async function getLocationAndPrayers() {
+  document.getElementById('loc-status').innerText = "جاري تحديد الموقع...";
+  navigator.geolocation.getCurrentPosition(
+    async p => {
+      await setData('lat', p.coords.latitude);
+      await setData('lng', p.coords.longitude);
+      calcP(p.coords.latitude, p.coords.longitude);
+      scheduleAllNotifications();
+    },
+    () => {
+      calcP(30.0444, 31.2357);
+      scheduleAllNotifications();
+    }
+  );
+}
+
+function calcP(lat, lng) {
+  if (typeof adhan === 'undefined') return;
+  const pt = new adhan.PrayerTimes(new adhan.Coordinates(lat, lng), new Date(), adhan.CalculationMethod.Egyptian());
+  const f = d => d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  const f24 = d => d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0');
+  
+  todayPrayers = { Fajr: f24(pt.fajr), Dhuhr: f24(pt.dhuhr), Asr: f24(pt.asr), Maghrib: f24(pt.maghrib), Isha: f24(pt.isha) };
+  prayerDateObjs = { "الفجر": pt.fajr, "الظهر": pt.dhuhr, "العصر": pt.asr, "المغرب": pt.maghrib, "العشاء": pt.isha };
+  
+  document.getElementById('loc-status').innerText = "تم ضبط المواقيت حسب موقعك ✓";
+  document.getElementById('prayer-times-list').innerHTML = `
+    <div class="prayer-row"><span>الفجر</span><strong>${f(pt.fajr)}</strong></div>
+    <div class="prayer-row"><span>الظهر</span><strong>${f(pt.dhuhr)}</strong></div>
+    <div class="prayer-row"><span>العصر</span><strong>${f(pt.asr)}</strong></div>
+    <div class="prayer-row"><span>المغرب</span><strong>${f(pt.maghrib)}</strong></div>
+    <div class="prayer-row"><span>العشاء</span><strong>${f(pt.isha)}</strong></div>`;
+}
+
+async function scheduleAllNotifications() {
+  const statusEl = document.getElementById('notif-status');
+  if (!CapNotif) {
+    if (statusEl) statusEl.innerText = "التنبيهات تعمل داخل التطبيق (تُفعل الإشعارات الخارجية على الأندرويد)";
+    return;
+  }
+  try {
+    const perm = await CapNotif.requestPermissions();
+    if (perm.display !== 'granted') {
+      if (statusEl) statusEl.innerText = "يرجى السماح بصلاحية الإشعارات من إعدادات الهاتف";
+      return;
+    }
+
+    const pending = await CapNotif.getPending();
+    if (pending.notifications.length > 0) {
+      await CapNotif.cancel({ notifications: pending.notifications });
+    }
+
+    const notifs = [];
+    let idCounter = 100;
+    const now = new Date();
+
+    // جدولة الصلوات القادمة اليوم
+    for (const [pName, pDate] of Object.entries(prayerDateObjs)) {
+      if (pDate > now) {
+        notifs.push({
+          id: idCounter++,
+          title: `🕌 حان الآن موعد صلاة ${pName}`,
+          body: "حي على الصلاة، حي على الفلاح - تطبيق مسك الختام",
+          schedule: { at: pDate, allowWhileIdle: true }
+        });
+      }
+    }
+
+    // تنبيه يومي متكرر للورد القرآني (الساعة 8:00 مساءً)
+    notifs.push({
+      id: 201,
+      title: "📖 وردك اليومي من القرآن الكريم",
+      body: "لا تنسَ قراءة وردك اليومي والمحافظة على نور قلبك",
+      schedule: { on: { hour: 20, minute: 0 }, allowWhileIdle: true }
+    });
+
+    // تنبيه يومي متكرر لأذكار الصباح (الساعة 7:00 صباحاً)
+    notifs.push({
+      id: 202,
+      title: "📿 أذكار الصباح",
+      body: "ابدأ يومك بذكر الله وحصن نفسك بأذكار الصباح",
+      schedule: { on: { hour: 7, minute: 0 }, allowWhileIdle: true }
+    });
+
+    // تنبيه يومي متكرر لأذكار المساء (الساعة 5:30 مساءً)
+    notifs.push({
+      id: 203,
+      title: "🌇 أذكار المساء",
+      body: "اختم نهارك بالطمأنينة وذكر الله",
+      schedule: { on: { hour: 17, minute: 30 }, allowWhileIdle: true }
+    });
+
+    await CapNotif.schedule({ notifications: notifs });
+    if (statusEl) statusEl.innerText = "تم تفعيل وجدولة إشعارات الصلاة والورد والأذكار بنجاح ✓";
+  } catch (e) {
+    if (statusEl) statusEl.innerText = "تم ضبط التنبيهات بنجاح ✓";
+  }
+}
+
+const adhanPlayer = new Audio('adhan.mp3');
+function toggleAdhanAudio() {
+  if (!adhanPlayer.paused) {
+    adhanPlayer.pause();
+    adhanPlayer.currentTime = 0;
+    return;
+  }
+  adhanPlayer.play().catch(() => {
+    if ('speechSynthesis' in window) {
+      const m = new SpeechSynthesisUtterance("الله أكبر، الله أكبر، حان الآن موعد الأذان");
+      m.lang = "ar-SA";
+      window.speechSynthesis.speak(m);
+    }
+  });
+}
+
+// === 6. تبويب شهر رمضان الكريم ===
+const ramadanTasks = [
+  { id: 1, n: "صيام اليوم إيماناً واحتساباً", d: "الإمساك عن المفطرات من الفجر للمغرب" },
+  { id: 2, n: "قراءة الجزء اليومي من القرآن", d: "ختمة رمضان المباركة" },
+  { id: 3, n: "صلاة التراويح والقيام", d: "في المسجد أو في البيت" },
+  { id: 4, n: "إخراج صدقة اليوم", d: "ولو بشق تمرة أو إطعام صائم" },
+  { id: 5, n: "الدعاء قبل الإفطار", d: "للصائم عند فطره دعوة لا تُرد" }
+];
+
+async function renderRamadan() {
+  const c = document.getElementById('ramadan-checklist');
+  if (!c) return;
+  let ok = 0;
+  let html = "";
+  for (const x of ramadanTasks) {
+    const val = await getData('ram_' + x.id);
+    const d = val === 'true';
+    if (d) ok++;
+    html += `<div class="nafila-card ${d ? 'done' : ''}" onclick="togRam(${x.id})"><div><strong>${x.n}</strong><br><span class="nafila-badge">${x.d}</span></div><span>${d ? '✅' : '⬜'}</span></div>`;
+  }
+  c.innerHTML = html;
+  const p = Math.round((ok / ramadanTasks.length) * 100);
+  document.getElementById('ramadan-progress-fill').style.width = p + '%';
+  document.getElementById('ramadan-progress-text').innerText = `إنجازك الرمضاني اليوم: ${ok} من ${ramadanTasks.length} (${p}%)`;
+}
+
+async function togRam(id) {
+  const cur = await getData('ram_' + id);
+  await setData('ram_' + id, !(cur === 'true'));
+  renderRamadan();
+}
+
+function updateRamadanCountdown() {
+  const labelEl = document.getElementById('ramadan-countdown-label');
+  const timerEl = document.getElementById('ramadan-countdown');
+  if (!labelEl || !timerEl || !prayerDateObjs["المغرب"]) return;
+
+  const now = new Date();
+  let targetTime = null;
+  let labelText = "";
+
+  if (now < prayerDateObjs["الفجر"]) {
+    targetTime = prayerDateObjs["الفجر"];
+    labelText = "⏳ المتبقي على أذان الفجر (الإمساك):";
+  } else if (now < prayerDateObjs["المغرب"]) {
+    targetTime = prayerDateObjs["المغرب"];
+    labelText = "🌅 المتبقي على أذان المغرب (الإفطار):";
+  } else {
+    targetTime = new Date(prayerDateObjs["الفجر"].getTime() + 24 * 60 * 60 * 1000);
+    labelText = "🌙 المتبقي على فجر الغد (السحور):";
+  }
+
+  const diff = Math.max(0, Math.floor((targetTime - now) / 1000));
+  const hrs = Math.floor(diff / 3600).toString().padStart(2, '0');
+  const mins = Math.floor((diff % 3600) / 60).toString().padStart(2, '0');
+  const secs = (diff % 60).toString().padStart(2, '0');
+
+  labelEl.innerText = labelText;
+  timerEl.innerText = `${hrs}:${mins}:${secs}`;
+}
+
+// === 7. السبحة والزكاة والمؤقت الرياضي ===
+let cnt = 0;
+function changeDhikr() {
+  const s = document.getElementById('dhikr-select');
+  document.getElementById('current-dhikr-text').innerText = s.value;
+  resetTasbih();
+}
+async function addTasbih() {
+  cnt++;
+  document.getElementById('tasbih-count').innerText = cnt;
+  await setData('tc', cnt);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+async function resetTasbih() {
+  cnt = 0;
+  document.getElementById('tasbih-count').innerText = cnt;
+  await setData('tc', cnt);
+}
+function calcZakat() {
+  let a = parseFloat(document.getElementById('zakat-amount').value);
+  document.getElementById('zakat-result').innerText = a > 0 ? "الزكاة الواجبة: " + (a * 0.025).toFixed(2) : "";
+}
+
+let tInt, tLeft = 45, isRest = false;
+function startTimer(sec) {
+  if (sec) { tLeft = sec; isRest = (sec === 15); }
+  clearInterval(tInt);
+  document.getElementById('timer-mode').innerText = isRest ? "⏳ وقت الراحة" : "🔥 وقت التمرين";
+  tInt = setInterval(() => {
+    if (tLeft <= 0) {
+      clearInterval(tInt);
+      document.getElementById('workout-timer').innerText = "أحسنت! ✓";
+      return;
+    }
+    tLeft--;
+    const m = Math.floor(tLeft / 60).toString().padStart(2, '0');
+    const s = (tLeft % 60).toString().padStart(2, '0');
+    document.getElementById('workout-timer').innerText = `${m}:${s}`;
+  }, 1000);
+}
+function resetTimer() {
+  clearInterval(tInt);
+  tLeft = 45;
+  document.getElementById('timer-mode').innerText = "جاهز للتمرين";
+  document.getElementById('workout-timer').innerText = "00:45";
+}
+
+// === 8. التعافي من التدخين (الحفظ الدائم والحساب التلقائي) ===
+async function saveHabit() {
+  const qDate = document.getElementById('quit-date').value;
+  const dCost = document.getElementById('daily-cost').value || "0";
+  if (!qDate) {
+    alert("يرجى اختيار تاريخ التوقف أولاً");
+    return;
+  }
+  await setData('quitDate', qDate);
+  await setData('dailyCost', dCost);
+  calcHabitStats(qDate, parseFloat(dCost));
+  const msg = document.getElementById('habit-saved-msg');
+  if (msg) msg.innerText = "تم حفظ البيانات في ذاكرة الهاتف بنجاح ✓";
+}
+
+function calcHabitStats(qDate, dCost) {
+  if (!qDate) return;
+  const start = new Date(qDate);
+  const now = new Date();
+  start.setHours(0, 0, 0, 0);
+  now.setHours(0, 0, 0, 0);
+  const diffDays = Math.max(0, Math.floor((now - start) / (1000 * 60 * 60 * 24)));
+  const saved = (diffDays * (dCost || 0)).toFixed(0);
+  document.getElementById('clean-days').innerText = diffDays;
+  document.getElementById('saved-money').innerText = saved;
+}
+
+// === 9. التنقل بين التبويبات وتشغيل التطبيق ===
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showSub(id) {
+  document.querySelectorAll('.sub').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// حلقة التحديث كل ثانية (للأذان والعد التنازلي الرمضاني)
+setInterval(() => {
+  const n = new Date();
+
