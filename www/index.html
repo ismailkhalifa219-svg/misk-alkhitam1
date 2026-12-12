@@ -75,6 +75,33 @@
 <div id="prayer-times-list" style="margin-top:10px"></div>
 <button class="btn btn-dark" onclick="toggleAdhanAudio()">🔊 تجربة صوت تنبيه الأذان</button>
 </div>
+<div class="card">
+<h3>🔔 إعدادات التنبيهات اليومية</h3>
+<p style="font-size:.85rem;margin-bottom:8px">تعمل التنبيهات تلقائياً في الخلفية:</p>
+<button class="btn btn-purple" onclick="scheduleAllNotifications()">🔔 تفعيل وجدولة إشعارات الصلاة والورد</button>
+<p id="notif-status" class="green-txt" style="margin-top:6px;text-align:center"></p>
+</div>
+</div>
+
+<div id="tab-ramadan" class="tab">
+<div class="card" style="text-align:center">
+<h3 style="color:var(--gold)">🌙 مناسك وعبادات شهر رمضان</h3>
+<p id="ramadan-countdown-label" style="color:var(--blue);font-weight:bold;margin-top:6px">الوقت المتبقي للأذان القادم</p>
+<div id="ramadan-countdown" class="big-num" style="color:var(--gold)">--:--:--</div>
+<p style="font-size:.85rem;color:var(--green)">تأكد من تحديث موقعك في تبويب الأذان لضبط العد التنازلي</p>
+</div>
+<div class="card">
+<h3>📋 متتبع العبادات الرمضانية اليومية</h3>
+<p id="ramadan-progress-text" class="green-txt"></p>
+<div class="progress-bar"><div id="ramadan-progress-fill" class="progress-fill"></div></div>
+<div id="ramadan-checklist"></div>
+</div>
+<div class="card">
+<h3>🤲 أدعية ومناسك رمضانية</h3>
+<div class="dhikr-box"><strong>دعاء الإفطار:</strong><p>ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ.</p></div>
+<div class="dhikr-box"><strong>دعاء ليلة القدر:</strong><p>اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي.</p></div>
+<div class="dhikr-box"><strong>نية الصيام والسحور:</strong><p>تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً (تُعقد النية بالقلب قبل الفجر).</p></div>
+</div>
 </div>
 
 <div id="tab-worship" class="tab">
@@ -129,9 +156,12 @@
 <div id="tab-habits" class="tab">
 <div class="card">
 <h3>🌱 التعافي من التدخين والعادات</h3>
+<label style="font-size:.85rem;color:var(--blue)">تاريخ التوقف عن التدخين:</label>
 <input type="date" id="quit-date">
-<input type="number" id="daily-cost" placeholder="التكلفة اليومية...">
-<button class="btn btn-purple" onclick="saveHabit()">حفظ العداد</button>
+<label style="font-size:.85rem;color:var(--blue)">التكلفة اليومية (بالعملة المحلية):</label>
+<input type="number" id="daily-cost" placeholder="مثال: 50">
+<button class="btn btn-purple" onclick="saveHabit()">💾 حفظ وتحديث العداد</button>
+<p id="habit-saved-msg" class="green-txt" style="text-align:center;margin-top:6px"></p>
 <div class="grid" style="margin-top:10px">
 <div class="stat-box"><strong id="clean-days">0</strong><span>يوماً</span></div>
 <div class="stat-box"><strong id="saved-money">0</strong><span>المال الموفر</span></div>
@@ -143,6 +173,7 @@
 <nav>
 <button class="active" onclick="switchTab('quran',this)">📖<span>المصحف</span></button>
 <button onclick="switchTab('prayer',this)">🕌<span>الأذان</span></button>
+<button onclick="switchTab('ramadan',this)">🌙<span>رمضان</span></button>
 <button onclick="switchTab('worship',this)">📿<span>التسبيح</span></button>
 <button onclick="switchTab('fitness',this)">💪<span>التمارين</span></button>
 <button onclick="switchTab('habits',this)">🌱<span>التعافي</span></button>
