@@ -1,212 +1,205 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>مسك الختام</title>
-<script src="adhan.js"></script>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="outer-frame">
-<header>
-<img src="icon.png" onerror="this.style.display='none'">
-<div><h1 class="title">﴿ مُـسْـكُ الْـخِـتَـامِ ﴾</h1><span class="tag">تصميم إسماعيل خليفة</span></div>
-</header>
-
-<div id="tab-quran" class="tab active">
-<div class="grid">
-<div class="menu-item" onclick="showSub('sub-quran')">📖 المصحف والورد</div>
-<div class="menu-item" onclick="showSub('sub-hisn')">📿 حصن المسلم</div>
-<div class="menu-item" onclick="showSub('sub-wudu')">💧 تعليم الوضوء</div>
-<div class="menu-item" onclick="showSub('sub-salah')">🕌 تعليم الصلاة</div>
-<div class="menu-item" onclick="showSub('sub-prayer')">🕌 الأذان والمواقيت</div>
-<div class="menu-item" onclick="showSub('sub-worship')">📿 المسبحة</div>
-<div class="menu-item" onclick="showSub('sub-ramadan')">🌙 رمضان</div>
-</div>
- 
-  <div class="menu-item" onclick="showSub('sub-qibla')">🧭 اتجاه القبلة</div> <!-- 27b -->
-<div id="sub-quran" class="sub active card">
-<div id="surah-list-view">
-<h3>📖 المصحف الشريف والورد اليومي</h3>
-<p id="wird-status" class="green-txt"></p>
-<button class="btn btn-gold" onclick="openMushafPage(currentPage)">🔖 متابعة الورد اليومي</button>
-<div class="row-flex">
-<input type="number" id="jump-page" placeholder="رقم الصفحة (1-604)...">
-<button class="btn" style="width:35%" onclick="openMushafPage(parseInt(document.getElementById('jump-page').value))">انتقال</button>
-</div>
-<h3 style="margin-top:12px">فهرس السور (114 سورة)</h3>
-<div id="surah-grid" class="grid"></div>
-<div id="sub-qibla" class="sub card" style="text-align:center"> <!-- 139a -->
-<h3>🧭 اتجاه القبلة</h3> <!-- 139b -->
-<p id="qibla-info" class="green-txt">اضغط لتحديث موقعك وحساب زاوية القبلة</p> <!-- 139c -->
-<div style="margin:14px auto;width:120px;height:120px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg)"> <!-- 139d -->
-<div id="qibla-arrow" style="font-size:3rem;transition:transform .2s linear">⬆️</div> <!-- 139e -->
-</div> <!-- 139f -->
-<div class="menu-item" onclick="showSub('sub-water')">💧 شرب الماء</div> <!-- 145b -->
-<button class="btn btn-gold" onclick="calcQibla()">📍 حساب اتجاه القبلة</button> <!-- 139g -->
-<button class="btn btn-dark" onclick="enableQiblaCompass()">🧭 تفعيل بوصلة الهاتف</button> <!-- 139h -->
-</div> <!-- 139i -->
-</div>
-<div id="surah-reader-view" style="display:none">
-<div class="row-flex">
-<button class="btn btn-dark" onclick="backToSurahs()">➡️ الفهرس</button>
-<button class="btn btn-gold" onclick="saveWird()">🔖 حفظ كورد</button>
-</div>
-<div class="mushaf-frame">
-<div id="page-indicator" class="page-ind"></div>
-<div id="quran-display" class="quran-text"></div>
-</div>
-<div class="row-flex">
-<button class="btn" onclick="openMushafPage(currentPage+1)">⬅️ التالية</button>
-<button class="btn btn-dark" onclick="openMushafPage(currentPage-1)">السابقة ➡️</button>
-</div>
-</div>
-</div>
-
-<div id="sub-hisn" class="sub card">
-<h3>📿 حصن المسلم</h3>
-<input type="text" placeholder="🔍 ابحث في أبواب حصن المسلم..." oninput="filterHisn(this.value)">
-<div id="hisn-list" style="margin-top:10px"></div>
-</div>
-
-<div id="sub-wudu" class="sub card">
-<h3>💧 تعليم الوضوء المصور</h3>
-<div id="wudu-visual-list"></div>
-</div>
-
-<div id="sub-salah" class="sub card">
-<h3>🕌 تعليم الصلاة المصور والتشهد الكامل</h3>
-<div id="salah-visual-list"></div>
-<div id="sub-water" class="sub card" style="text-align:center"> <!-- 179a -->
-<h3 style="color:var(--blue)">💧 متتبع شرب الماء اليومي</h3> <!-- 179b -->
-<p id="water-text" class="green-txt">0 من 8 أكواب (0%)</p> <!-- 179c -->
-<div class="progress-bar"><div id="water-fill" class="progress-fill"></div></div> <!-- 179d -->
-<div id="water-count" class="big-num" style="color:var(--blue)">0</div> <!-- 179e -->
-<div class="row-flex"> <!-- 179f -->
-<button class="btn" onclick="changeWater(1)">+ كوب ماء</button> <!-- 179g -->
-<button class="btn btn-dark" onclick="changeWater(-1)">- تراجع</button> <!-- 179h -->
-</div> <!-- 179i -->
-<button class="btn btn-dark" onclick="resetWater()">تصفير عداد اليوم</button> <!-- 179j -->
-</div> <!-- 179k -->
-</div>
-
-<div id="sub-prayer" class="sub">
-<div class="card">
-<h3>🕌 مواقيت الصلاة والأذان</h3>
-<p id="loc-status" style="color:var(--gold);text-align:center">اضغط لتحديد موقعك:</p>
-<button class="btn btn-gold" onclick="getLocationAndPrayers()">📍 تحديث الموقع والمواقيت</button>
-<div id="prayer-times-list" style="margin-top:10px"></div>
-<button class="btn btn-dark" onclick="toggleAdhanAudio()">🔊 تجربة صوت تنبيه الأذان</button>
-</div>
-<div class="card">
-<h3>🔔 إعدادات التنبيهات اليومية</h3>
-<p style="font-size:.85rem;margin-bottom:8px">تعمل التنبيهات تلقائياً في الخلفية:</p>
-<button class="btn btn-purple" onclick="scheduleAllNotifications()">🔔 تفعيل وجدولة إشعارات الصلاة والورد</button>
-<p id="notif-status" class="green-txt" style="margin-top:6px;text-align:center"></p>
-</div>
-</div>
-
-<div id="sub-worship" class="sub">
-<div class="card" style="text-align:center">
-<h3>📿 السبحة الإلكترونية</h3>
-<select id="dhikr-select" onchange="changeDhikr()" style="width:100%;padding:10px;border-radius:8px;background:var(--bg);color:var(--gold);border:1px solid var(--gold);font-weight:bold;text-align:center">
-<option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ</option>
-<option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ</option>
-<option value="لَا إِلَهَ إِلَّا اللَّهُ">لَا إِلَهَ إِلَّا اللَّهُ</option>
-<option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ</option>
-<option value="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</option>
-<option value="اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</option>
-<option value="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ</option>
-<option value="لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ">لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ</option>
-</select>
-<div id="current-dhikr-text" style="color:var(--blue);font-size:1.25rem;font-weight:bold;margin-top:14px;padding:10px;background:var(--bg);border-radius:10px;border:1px solid rgba(122,162,247,.3)">سُبْحَانَ اللَّهِ</div>
-<div id="tasbih-count" class="big-num">0</div>
-<button class="btn btn-gold" onclick="addTasbih()">اضغط للتسبيح</button>
-<button class="btn btn-dark" onclick="resetTasbih()">تصفير العداد</button>
-</div>
-<div class="card">
-<h3>💰 حاسبة زكاة المال</h3>
-<input type="number" id="zakat-amount" placeholder="أدخل إجمالي المدخرات...">
-<button class="btn" onclick="calcZakat()">احسب الزكاة (2.5%)</button>
-<p id="zakat-result" class="green-txt"></p>
-</div>
-<div class="card">
-<h3>🌟 متتبع السنن والنوافل</h3>
-<p id="nafila-progress-text" class="green-txt"></p>
-<div class="progress-bar"><div id="nafila-progress-fill" class="progress-fill"></div></div>
-<div id="nawafil-cards-list"></div>
-</div>
-</div>
-
-<div id="sub-ramadan" class="sub">
-<div class="card" style="text-align:center">
-<h3 style="color:var(--gold)">🌙 مناسك وعبادات شهر رمضان</h3>
-<p id="ramadan-countdown-label" style="color:var(--blue);font-weight:bold;margin-top:6px">الوقت المتبقي للأذان القادم</p>
-<div id="ramadan-countdown" class="big-num" style="color:var(--gold)">--:--:--</div>
-<p style="font-size:.85rem;color:var(--green)">تأكد من تحديث موقعك في تبويب الأذان لضبط العد التنازلي</p>
-</div>
-<div class="card">
-<h3>📋 متتبع العبادات الرمضانية اليومية</h3>
-<p id="ramadan-progress-text" class="green-txt"></p>
-<div class="progress-bar"><div id="ramadan-progress-fill" class="progress-fill"></div></div>
-<div id="ramadan-checklist"></div>
-</div>
-<div class="card">
-<h3>🤲 أدعية ومناسك رمضانية</h3>
-<div class="dhikr-box"><strong>دعاء الإفطار:</strong><p>ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ.</p></div>
-<div class="dhikr-box"><strong>دعاء ليلة القدر:</strong><p>اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي.</p></div>
-<div class="dhikr-box"><strong>نية الصيام والسحور:</strong><p>تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً (تُعقد النية بالقلب قبل الفجر).</p></div>
-</div>
-</div>
-</div>
-
-<div id="tab-fitness" class="tab">
-<div class="grid">
-<div class="menu-item" onclick="document.getElementById('sub-fitness').classList.add('active');document.getElementById('sub-habits').classList.remove('active')">💪 التمارين</div>
-<div class="menu-item" onclick="document.getElementById('sub-habits').classList.add('active');document.getElementById('sub-fitness').classList.remove('active')">🌱 التعافي</div>
-</div>
-
-<div id="sub-fitness" class="sub active">
-<div class="card" style="text-align:center">
-<h3 style="color:var(--green)">⏱️ المدرب الرياضي الذكي</h3>
-<p id="timer-mode" style="color:var(--gold);font-size:.9rem;font-weight:bold">جاهز للتمرين</p>
-<div id="workout-timer" class="big-num" style="color:var(--green)">00:45</div>
-<div class="row-flex">
-<button class="btn btn-green" onclick="startTimer(45)">🔥 تمرين (45ث)</button>
-<button class="btn btn-gold" onclick="startTimer(15)">⏳ راحة (15ث)</button>
-</div>
-<button class="btn btn-dark" onclick="resetTimer()">إعادة ضبط المؤقت</button>
-</div>
-<div class="card">
-<h3 style="color:var(--green)">💪 جدول التمارين اليومية المصورة</h3>
-<div id="fitness-visual-list"></div>
-</div>
-</div>
-
-<div id="sub-habits" class="sub">
-<div class="card">
-<h3>🌱 التعافي من التدخين والعادات</h3>
-<label style="font-size:.85rem;color:var(--blue)">تاريخ التوقف عن التدخين:</label>
-<input type="date" id="quit-date">
-<label style="font-size:.85rem;color:var(--blue)">التكلفة اليومية (بالعملة المحلية):</label>
-<input type="number" id="daily-cost" placeholder="مثال: 50">
-<button class="btn btn-purple" onclick="saveHabit()">💾 حفظ وتحديث العداد</button>
-<p id="habit-saved-msg" class="green-txt" style="text-align:center;margin-top:6px"></p>
-<div class="grid" style="margin-top:10px">
-<div class="stat-box"><strong id="clean-days">0</strong><span>يوماً</span></div>
-<div class="stat-box"><strong id="saved-money">0</strong><span>المال الموفر</span></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-
-<nav>
-<button class="active" onclick="switchTab('quran',this)">📖<span>القرآن</span></button>
-<button onclick="switchTab('fitness',this)">💪<span>الصحة</span></button>
-</nav>
-<script src="guides.js"></script> <!-- 1 -->
-<script src="app.js"></script>
-</body>
-</html>
+<!DOCTYPE html> <!-- 1 -->
+<html lang="ar" dir="rtl"> <!-- 2 -->
+<head> <!-- 3 -->
+<meta charset="UTF-8"> <!-- 4 -->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"> <!-- 5 -->
+<title>مسك الختام</title> <!-- 6 -->
+<script src="adhan.js"></script> <!-- 7 -->
+<script src="hisn_data.js"></script> <!-- 8 -->
+<script src="guides.js"></script> <!-- 9 -->
+<link rel="stylesheet" href="style.css"> <!-- 10 -->
+</head> <!-- 11 -->
+<body> <!-- 12 -->
+<div class="outer-frame"> <!-- 13 -->
+<header> <!-- 14 -->
+<img src="icon.png" onerror="this.style.display='none'"> <!-- 15 -->
+<div><h1 class="title">﴿ مُـسْـكُ الْـخِـتَـامِ ﴾</h1><span class="tag">تصميم إسماعيل خليفة</span></div> <!-- 16 -->
+</header> <!-- 17 -->
+<div id="tab-quran" class="tab active"> <!-- 18 -->
+<div class="grid"> <!-- 19 -->
+<div class="menu-item" onclick="showSub('sub-quran')">📖 المصحف والورد</div> <!-- 20 -->
+<div class="menu-item" onclick="showSub('sub-hisn')">📿 حصن المسلم</div> <!-- 21 -->
+<div class="menu-item" onclick="showSub('sub-wudu')">💧 تعليم الوضوء</div> <!-- 22 -->
+<div class="menu-item" onclick="showSub('sub-salah')">🕌 تعليم الصلاة</div> <!-- 23 -->
+<div class="menu-item" onclick="showSub('sub-prayer')">🕌 الأذان والمواقيت</div> <!-- 24 -->
+<div class="menu-item" onclick="showSub('sub-worship')">📿 المسبحة</div> <!-- 25 -->
+<div class="menu-item" onclick="showSub('sub-ramadan')">🌙 رمضان</div> <!-- 26 -->
+<div class="menu-item" onclick="showSub('sub-qibla');calcQibla()">🧭 اتجاه القبلة</div> <!-- 27 -->
+</div> <!-- 28 -->
+<div id="sub-quran" class="sub active card"> <!-- 29 -->
+<div id="surah-list-view"> <!-- 30 -->
+<h3>📖 المصحف الشريف والورد اليومي</h3> <!-- 31 -->
+<p id="wird-status" class="green-txt"></p> <!-- 32 -->
+<button class="btn btn-gold" onclick="openMushafPage(currentPage)">🔖 متابعة الورد اليومي</button> <!-- 33 -->
+<div class="row-flex"> <!-- 34 -->
+<input type="number" id="jump-page" placeholder="رقم الصفحة (1-604)..."> <!-- 35 -->
+<button class="btn" style="width:35%" onclick="openMushafPage(parseInt(document.getElementById('jump-page').value))">انتقال</button> <!-- 36 -->
+</div> <!-- 37 -->
+<h3 style="margin-top:12px">فهرس السور (114 سورة)</h3> <!-- 38 -->
+<div id="surah-grid" class="grid"></div> <!-- 39 -->
+</div> <!-- 40 -->
+<div id="surah-reader-view" style="display:none"> <!-- 41 -->
+<div class="row-flex"> <!-- 42 -->
+<button class="btn btn-dark" onclick="backToSurahs()">➡️ الفهرس</button> <!-- 43 -->
+<button class="btn btn-gold" onclick="saveWird()">🔖 حفظ كورد</button> <!-- 44 -->
+</div> <!-- 45 -->
+<div class="mushaf-frame"> <!-- 46 -->
+<div id="page-indicator" class="page-ind"></div> <!-- 47 -->
+<div id="quran-display" class="quran-text"></div> <!-- 48 -->
+</div> <!-- 49 -->
+<div class="row-flex"> <!-- 50 -->
+<button class="btn" onclick="openMushafPage(currentPage+1)">⬅️ التالية</button> <!-- 51 -->
+<button class="btn btn-dark" onclick="openMushafPage(currentPage-1)">السابقة ➡️</button> <!-- 52 -->
+</div> <!-- 53 -->
+</div> <!-- 54 -->
+</div> <!-- 55 -->
+<div id="sub-hisn" class="sub card"> <!-- 56 -->
+<h3>📿 حصن المسلم</h3> <!-- 57 -->
+<input type="text" placeholder="🔍 ابحث في أبواب حصن المسلم..." oninput="filterHisn(this.value)"> <!-- 58 -->
+<div id="hisn-list" style="margin-top:10px"></div> <!-- 59 -->
+</div> <!-- 60 -->
+<div id="sub-wudu" class="sub card"> <!-- 61 -->
+<h3>💧 تعليم الوضوء المصور</h3> <!-- 62 -->
+<div id="wudu-visual-list"></div> <!-- 63 -->
+</div> <!-- 64 -->
+<div id="sub-salah" class="sub card"> <!-- 65 -->
+<h3>🕌 تعليم الصلاة المصور والتشهد الكامل</h3> <!-- 66 -->
+<div id="salah-visual-list"></div> <!-- 67 -->
+</div> <!-- 68 -->
+<div id="sub-prayer" class="sub"> <!-- 69 -->
+<div class="card"> <!-- 70 -->
+<h3>🕌 مواقيت الصلاة والأذان</h3> <!-- 71 -->
+<p id="loc-status" style="color:var(--gold);text-align:center">اضغط لتحديد موقعك:</p> <!-- 72 -->
+<button class="btn btn-gold" onclick="getLocationAndPrayers()">📍 تحديث الموقع والمواقيت</button> <!-- 73 -->
+<div id="prayer-times-list" style="margin-top:10px"></div> <!-- 74 -->
+<button class="btn btn-dark" onclick="toggleAdhanAudio()">🔊 تجربة صوت تنبيه الأذان</button> <!-- 75 -->
+</div> <!-- 76 -->
+<div class="card"> <!-- 77 -->
+<h3>🔔 إعدادات التنبيهات اليومية</h3> <!-- 78 -->
+<p style="font-size:.85rem;margin-bottom:8px">تعمل التنبيهات تلقائياً في الخلفية:</p> <!-- 79 -->
+<button class="btn btn-purple" onclick="scheduleAllNotifications()">🔔 تفعيل وجدولة إشعارات الصلاة والورد</button> <!-- 80 -->
+<p id="notif-status" class="green-txt" style="margin-top:6px;text-align:center"></p> <!-- 81 -->
+</div> <!-- 82 -->
+</div> <!-- 83 -->
+<div id="sub-worship" class="sub"> <!-- 84 -->
+<div class="card" style="text-align:center"> <!-- 85 -->
+<h3>📿 السبحة الإلكترونية</h3> <!-- 86 -->
+<select id="dhikr-select" onchange="changeDhikr()" style="width:100%;padding:10px;border-radius:8px;background:var(--bg);color:var(--gold);border:1px solid var(--gold);font-weight:bold;text-align:center"> <!-- 87 -->
+<option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ</option> <!-- 88 -->
+<option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ</option> <!-- 89 -->
+<option value="لَا إِلَهَ إِلَّا اللَّهُ">لَا إِلَهَ إِلَّا اللَّهُ</option> <!-- 90 -->
+<option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ</option> <!-- 91 -->
+<option value="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</option> <!-- 92 -->
+<option value="اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</option> <!-- 93 -->
+<option value="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ</option> <!-- 94 -->
+<option value="لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ">لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ</option> <!-- 95 -->
+</select> <!-- 96 -->
+<div id="current-dhikr-text" style="color:var(--blue);font-size:1.25rem;font-weight:bold;margin-top:14px;padding:10px;background:var(--bg);border-radius:10px;border:1px solid rgba(122,162,247,.3)">سُبْحَانَ اللَّهِ</div> <!-- 97 -->
+<div id="tasbih-count" class="big-num">0</div> <!-- 98 -->
+<button class="btn btn-gold" onclick="addTasbih()">اضغط للتسبيح</button> <!-- 99 -->
+<button class="btn btn-dark" onclick="resetTasbih()">تصفير العداد</button> <!-- 100 -->
+</div> <!-- 101 -->
+<div class="card"> <!-- 102 -->
+<h3>💰 حاسبة زكاة المال</h3> <!-- 103 -->
+<input type="number" id="zakat-amount" placeholder="أدخل إجمالي المدخرات..."> <!-- 104 -->
+<button class="btn" onclick="calcZakat()">احسب الزكاة (2.5%)</button> <!-- 105 -->
+<p id="zakat-result" class="green-txt"></p> <!-- 106 -->
+</div> <!-- 107 -->
+<div class="card"> <!-- 108 -->
+<h3>🌟 متتبع السنن والنوافل</h3> <!-- 109 -->
+<p id="nafila-progress-text" class="green-txt"></p> <!-- 110 -->
+<div class="progress-bar"><div id="nafila-progress-fill" class="progress-fill"></div></div> <!-- 111 -->
+<div id="nawafil-cards-list"></div> <!-- 112 -->
+</div> <!-- 113 -->
+</div> <!-- 114 -->
+<div id="sub-ramadan" class="sub"> <!-- 115 -->
+<div class="card" style="text-align:center"> <!-- 116 -->
+<h3 style="color:var(--gold)">🌙 مناسك وعبادات شهر رمضان</h3> <!-- 117 -->
+<p id="ramadan-countdown-label" style="color:var(--blue);font-weight:bold;margin-top:6px">الوقت المتبقي للأذان القادم</p> <!-- 118 -->
+<div id="ramadan-countdown" class="big-num" style="color:var(--gold)">--:--:--</div> <!-- 119 -->
+<p style="font-size:.85rem;color:var(--green)">تأكد من تحديث موقعك في تبويب الأذان لضبط العد التنازلي</p> <!-- 120 -->
+</div> <!-- 121 -->
+<div class="card"> <!-- 122 -->
+<h3>📋 متتبع العبادات الرمضانية اليومية</h3> <!-- 123 -->
+<p id="ramadan-progress-text" class="green-txt"></p> <!-- 124 -->
+<div class="progress-bar"><div id="ramadan-progress-fill" class="progress-fill"></div></div> <!-- 125 -->
+<div id="ramadan-checklist"></div> <!-- 126 -->
+</div> <!-- 127 -->
+<div class="card"> <!-- 128 -->
+<h3>🤲 أدعية ومناسك رمضانية</h3> <!-- 129 -->
+<div class="dhikr-box"><strong>دعاء الإفطار:</strong><p>ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ.</p></div> <!-- 130 -->
+<div class="dhikr-box"><strong>دعاء ليلة القدر:</strong><p>اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي.</p></div> <!-- 131 -->
+<div class="dhikr-box"><strong>نية الصيام والسحور:</strong><p>تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً (تُعقد النية بالقلب قبل الفجر).</p></div> <!-- 132 -->
+</div> <!-- 133 -->
+</div> <!-- 134 -->
+<div id="sub-qibla" class="sub"> <!-- 135 -->
+<div class="card" style="text-align:center"> <!-- 136 -->
+<h3 style="color:var(--gold)">🧭 اتجاه القبلة</h3> <!-- 137 -->
+<p id="qibla-info" class="green-txt">جاري حساب زاوية القبلة...</p> <!-- 138 -->
+<div style="margin:14px auto;width:130px;height:130px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg)"> <!-- 139 -->
+<div id="qibla-arrow" style="font-size:3rem;transition:transform .2s linear">⬆️</div> <!-- 140 -->
+</div> <!-- 141 -->
+<button class="btn btn-gold" onclick="calcQibla()">📍 تحديث زاوية القبلة</button> <!-- 142 -->
+<button class="btn btn-dark" onclick="enableQiblaCompass()">🧭 تفعيل بوصلة الهاتف</button> <!-- 143 -->
+</div> <!-- 144 -->
+</div> <!-- 145 -->
+</div> <!-- 146 -->
+<div id="tab-fitness" class="tab"> <!-- 147 -->
+<div class="grid"> <!-- 148 -->
+<div class="menu-item" onclick="showSub('sub-fitness')">💪 التمارين</div> <!-- 149 -->
+<div class="menu-item" onclick="showSub('sub-habits')">🌱 التعافي</div> <!-- 150 -->
+<div class="menu-item" onclick="showSub('sub-water');renderWater()">💧 شرب الماء</div> <!-- 151 -->
+</div> <!-- 152 -->
+<div id="sub-fitness" class="sub active"> <!-- 153 -->
+<div class="card" style="text-align:center"> <!-- 154 -->
+<h3 style="color:var(--green)">⏱️ المدرب الرياضي الذكي</h3> <!-- 155 -->
+<p id="timer-mode" style="color:var(--gold);font-size:.9rem;font-weight:bold">جاهز للتمرين</p> <!-- 156 -->
+<div id="workout-timer" class="big-num" style="color:var(--green)">00:45</div> <!-- 157 -->
+<div class="row-flex"> <!-- 158 -->
+<button class="btn btn-green" onclick="startTimer(45)">🔥 تمرين (45ث)</button> <!-- 159 -->
+<button class="btn btn-gold" onclick="startTimer(15)">⏳ راحة (15ث)</button> <!-- 160 -->
+</div> <!-- 161 -->
+<button class="btn btn-dark" onclick="resetTimer()">إعادة ضبط المؤقت</button> <!-- 162 -->
+</div> <!-- 163 -->
+<div class="card"> <!-- 164 -->
+<h3 style="color:var(--green)">💪 جدول التمارين اليومية المصورة</h3> <!-- 165 -->
+<div id="fitness-visual-list"></div> <!-- 166 -->
+</div> <!-- 167 -->
+</div> <!-- 168 -->
+<div id="sub-habits" class="sub"> <!-- 169 -->
+<div class="card"> <!-- 170 -->
+<h3>🌱 التعافي من التدخين والعادات</h3> <!-- 171 -->
+<label style="font-size:.85rem;color:var(--blue)">تاريخ التوقف عن التدخين:</label> <!-- 172 -->
+<input type="date" id="quit-date"> <!-- 173 -->
+<label style="font-size:.85rem;color:var(--blue)">التكلفة اليومية (بالعملة المحلية):</label> <!-- 174 -->
+<input type="number" id="daily-cost" placeholder="مثال: 50"> <!-- 175 -->
+<button class="btn btn-purple" onclick="saveHabit()">💾 حفظ وتحديث العداد</button> <!-- 176 -->
+<p id="habit-saved-msg" class="green-txt" style="text-align:center;margin-top:6px"></p> <!-- 177 -->
+<div class="grid" style="margin-top:10px"> <!-- 178 -->
+<div class="stat-box"><strong id="clean-days">0</strong><span>يوماً</span></div> <!-- 179 -->
+<div class="stat-box"><strong id="saved-money">0</strong><span>المال الموفر</span></div> <!-- 180 -->
+</div> <!-- 181 -->
+</div> <!-- 182 -->
+</div> <!-- 183 -->
+<div id="sub-water" class="sub"> <!-- 184 -->
+<div class="card" style="text-align:center"> <!-- 185 -->
+<h3 style="color:var(--blue)">💧 متتبع شرب الماء اليومي</h3> <!-- 186 -->
+<p id="water-text" class="green-txt">0 من 8 أكواب (0%)</p> <!-- 187 -->
+<div class="progress-bar"><div id="water-fill" class="progress-fill"></div></div> <!-- 188 -->
+<div id="water-count" class="big-num" style="color:var(--blue)">0</div> <!-- 189 -->
+<div class="row-flex"> <!-- 190 -->
+<button class="btn" onclick="changeWater(1)">+ كوب ماء</button> <!-- 191 -->
+<button class="btn btn-dark" onclick="changeWater(-1)">- تراجع</button> <!-- 192 -->
+</div> <!-- 193 -->
+<button class="btn btn-dark" onclick="resetWater()">تصفير عداد اليوم</button> <!-- 194 -->
+</div> <!-- 195 -->
+</div> <!-- 196 -->
+</div> <!-- 197 -->
+</div> <!-- 198 -->
+<nav> <!-- 199 -->
+<button class="active" onclick="switchTab('quran',this)">📖<span>القرآن</span></button> <!-- 200 -->
+<button onclick="switchTab('fitness',this)">💪<span>الصحة</span></button> <!-- 201 -->
+</nav> <!-- 202 -->
+<script src="app.js"></script> <!-- 203 -->
+</body> <!-- 204 -->
+</html> <!-- 205 -->
