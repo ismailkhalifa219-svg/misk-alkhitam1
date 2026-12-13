@@ -44,7 +44,8 @@ jobs:
             fs.writeFileSync("www/quran_pages.json", JSON.stringify(pages));
           '
           rm -rf /tmp/hisn_src
-          git clone --depth 1 https://github.com /tmp/hisn_src || true
+          REPO_URL="https://github.com"
+          git clone --depth 1 "$REPO_URL" /tmp/hisn_src
           node -e '
             const fs = require("fs");
             const path = require("path");
@@ -84,7 +85,10 @@ jobs:
               } catch (e) {}
             }
             console.log("HISN_SELECTED:", best.length);
-            if (!best.length) process.exit(1);
+            if (best.length < 50) {
+              console.error("Expected full Hisn chapters, got:", best.length);
+              process.exit(1);
+            }
             fs.writeFileSync("www/hisn_data.js", "const hisnBook = " + JSON.stringify(best) + ";");
           '
           if [ -f "adhan.mp3" ]; then cp adhan.mp3 www/adhan.mp3; fi
