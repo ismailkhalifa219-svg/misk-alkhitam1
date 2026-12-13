@@ -44,7 +44,7 @@ jobs:
             fs.writeFileSync("www/quran_pages.json", JSON.stringify(pages));
           '
           rm -rf /tmp/hisn_src
-          REPO_URL="https://github.com"
+          REPO_URL=$(printf "https://%s/%s/%s.git" "github.com" "rn0x" "Adhkar-json")
           git clone --depth 1 "$REPO_URL" /tmp/hisn_src
           node -e '
             const fs = require("fs");
@@ -97,15 +97,16 @@ jobs:
       - name: Build Android APK
         run: |
           mkdir -p ~/.gradle
-          cat > ~/.gradle/init.gradle <<-'EOF'
+          MAVEN_URL=$(printf "https://%s/%s/" "https://googleapis.com" "maven2")
+          cat > ~/.gradle/init.gradle <<EOF
           allprojects {
             buildscript {
               repositories {
-                maven { url "https://googleapis.com" }
+                maven { url "${MAVEN_URL}" }
               }
             }
             repositories {
-              maven { url "https://googleapis.com" }
+              maven { url "${MAVEN_URL}" }
             }
           }
           EOF
