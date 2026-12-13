@@ -18,7 +18,7 @@ const defaultHisn = [ // 15
   { title: "أذكار النوم والاستيقاظ", items: [{ text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", count: 1 }, { text: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.", count: 1 }] }, // 18
   { title: "سيد الاستغفار وأذكار بعد الصلاة", items: [{ text: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ.", count: 1 }, { text: "أَسْتَغْفِرُ اللَّهَ (ثلاثاً)، اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.", count: 1 }] } // 19
 ]; // 20
-function getHisnData() { return (typeof hisnBook !== "undefined" && Array.isArray(hisnBook) && hisnBook.length) ? hisnBook : defaultHisn; } // 21
+function getHisnData() { return loadedHisn.length ? loadedHisn : ((typeof hisnBook !== "undefined" && Array.isArray(hisnBook) && hisnBook.length) ? hisnBook : defaultHisn); } // 21
 let loadedHisn = []; // 22
 fetch("hisn.json").then(r => r.json()).then(d => { loadedHisn = Array.isArray(d) ? d : (d.chapters || d.hisnBook || Object.values(d).find(Array.isArray) || []); if (loadedHisn.length) renderHisn(loadedHisn); }).catch(() => {}); // 23
 function renderHisn(list) { const c = document.getElementById("hisn-list"); if (!c) return; const data = Array.isArray(list) ? list : getHisnData(); c.innerHTML = ""; data.forEach((ch, i) => { const d = document.createElement("div"); d.className = "surah-card"; d.style.marginBottom = "8px"; d.innerHTML = `<span class="surah-num">${i + 1}</span><strong>${ch.title}</strong>`; d.onclick = () => openHisn(ch); c.appendChild(d); }); } // 22
