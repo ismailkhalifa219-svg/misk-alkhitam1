@@ -43,19 +43,48 @@ jobs:
             }
             fs.writeFileSync("www/quran_pages.json", JSON.stringify(pages));
           '
+          rm -rf /tmp/adhkar
+          git clone --depth 1 https://github.com /tmp/adhkar || true
           node -e '
             const fs = require("fs");
-            const raw = JSON.parse(fs.readFileSync("www/hisn.json", "utf8"));
-            const arr = Array.isArray(raw) ? raw : Object.values(raw).find(Array.isArray) || [];
-            const formatted = arr.map((ch, i) => ({
-              title: ch.TITLE || ch.title || ch.category || ("باب " + (i + 1)),
-              items: (ch.TEXT || ch.items || ch.array || []).map(a => ({
-                text: typeof a === "string" ? a : (a.ARABIC_TEXT || a.text || ""),
-                count: parseInt(a.REPEAT ?? a.count ?? 1, 10) || 1
-              })).filter(a => a.text)
-            }));
-            console.log("HISN_CHAPTERS:", formatted.length);
-            fs.writeFileSync("www/hisn_data.js", "const hisnBook = " + JSON.stringify(formatted) + ";");
+            const path = require("path");
+            function formatHisn(raw) {
+              if (!raw) return [];
+              const arr = Array.isArray(raw)
+                ? raw
+                : Object.entries(raw).map(([k, v]) => ({ TITLE: k, TEXT: Array.isArray(v) ? v : (v.TEXT || v.text || v.array || []) }));
+              return arr.map((ch, i) => {
+                const rawItems = ch.TEXT || ch.items || ch.array || ch.text || [];
+                const list = Array.isArray(rawItems) ? rawItems : [rawItems];
+                const items = list.map(a => {
+                  if (typeof a === "string") return { text: a.trim(), count: 1 };
+                  const txt = a.ARABIC_TEXT || a.text || a.zekr || a.content || "";
+                  const cnt = parseInt(a.REPEAT ?? a.count ?? 1, 10) || 1;
+                  return { text: String(txt).trim(), count: cnt };
+                }).filter(a => a.text);
+                return { title: String(ch.TITLE || ch.title || ch.category || ch.name || ("باب " + (i + 1))).trim(), items };
+              }).filter(ch => ch.items.length);
+            }
+            const candidates = ["www/hisn.json"];
+            function walk(dir) {
+              if (!fs.existsSync(dir)) return;
+              for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) walk(full);
+                else if (ent.name.endsWith(".json")) candidates.push(full);
+              }
+            }
+            walk("/tmp/adhkar");
+            let best = [];
+            for (const file of candidates) {
+              try {
+                const parsed = formatHisn(JSON.parse(fs.readFileSync(file, "utf8")));
+                console.log("CANDIDATE:", file, parsed.length);
+                if (parsed.length > best.length) best = parsed;
+              } catch (e) {}
+            }
+            console.log("HISN_CHAPTERS:", best.length);
+            fs.writeFileSync("www/hisn_data.js", "const hisnBook = " + JSON.stringify(best) + ";");
           '
           if [ -f "adhan.mp3" ]; then cp adhan.mp3 www/adhan.mp3; fi
           if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
