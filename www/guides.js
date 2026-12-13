@@ -52,4 +52,5 @@ const fitnessItems = [ // 48
   { t: "المشي السريع والإطالة", d: "20 إلى 30 دقيقة يومياً مع إطالة هادئة بعد التمرين.", icon: "squat" } // 52
 ]; // 53
 function renderFitness() { const c = document.getElementById("fitness-visual-list"); if (!c) return; const icons = typeof svgIcons !== "undefined" ? svgIcons : {}; c.innerHTML = fitnessItems.map(x => `<div class="visual-card"><div class="visual-svg">${icons[x.icon] || ""}</div><div class="visual-info"><h4>${x.t}</h4><p>${x.d}</p></div></div>`).join(""); } // 54
+window.svgIcons = svgIcons; // 1
 
