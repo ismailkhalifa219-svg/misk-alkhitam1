@@ -143,15 +143,15 @@
 <div id="sub-qibla" class="sub"> <!-- 143 -->
 <div class="card" style="text-align:center"> <!-- 144 -->
 <h3 style="color:var(--gold)">🧭 اتجاه القبلة</h3> <!-- 145 -->
-<p id="qibla-info" class="green-txt">جاري حساب زاوية القبلة...</p> <!-- 146 -->
+<p id="qibla-info" class="green-txt">اضغط لتحديث الموقع وحساب زاوية القبلة</p> <!-- 146 -->
 <div style="margin:14px auto;width:130px;height:130px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg)"> <!-- 147 -->
-<div id="qibla-arrow" style="font-size:3rem;transition:transform .2s linear">⬆️</div> <!-- 148 -->
+<div id="qibla-arrow" style="font-size:3rem;transition:transform .15s linear">⬆️</div> <!-- 148 -->
 </div> <!-- 149 -->
-<button class="btn btn-gold" onclick="calcQibla()">📍 تحديث زاوية القبلة</button> <!-- 150 -->
-<button class="btn btn-dark" onclick="enableQiblaCompass()">🧭 تفعيل بوصلة الهاتف</button> <!-- 151 -->
-</div> <!-- 152 -->
-</div> <!-- 153 -->
-</div> <!-- 154 -->
+<label for="qibla-manual" style="font-size:.8rem;color:var(--blue);display:block;margin:6px 0">ضبط يدوي لاتجاه الشمال إذا لم تعمل البوصلة:</label> <!-- 150 -->
+<input type="range" id="qibla-manual" min="0" max="360" value="0" oninput="setManualHeading(this.value)"> <!-- 151 -->
+<button class="btn btn-gold" onclick="calcQibla(true)">📍 تحديث الموقع والقبلة</button> <!-- 152 -->
+<button class="btn btn-dark" onclick="enableQiblaCompass()">🧭 تفعيل بوصلة الهاتف</button> <!-- 153 -->
+</div></div> <!-- 154 -->
 <div id="tab-fitness" class="tab"> <!-- 155 -->
 <div class="grid"> <!-- 156 -->
 <div class="menu-item" onclick="showSub('sub-fitness')">💪 التمارين</div> <!-- 157 -->
