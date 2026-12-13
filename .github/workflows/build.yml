@@ -43,15 +43,18 @@ jobs:
             }
             fs.writeFileSync("www/quran_pages.json", JSON.stringify(pages));
           '
-          REPO_URL=$(printf "https://%s/%s/%s.git" "github.com" "rn0x" "Adhkar-json")
-          git clone --depth 1 "$REPO_URL" /tmp/adhkar
           node -e '
             const fs = require("fs");
-            const raw = JSON.parse(fs.readFileSync("/tmp/adhkar/adhkar.json", "utf8"));
-            const formatted = raw.map(ch => ({
-              title: ch.category,
-              items: ch.array.map(a => ({ text: a.text, count: parseInt(a.count) || 1 }))
+            const raw = JSON.parse(fs.readFileSync("www/hisn.json", "utf8"));
+            const arr = Array.isArray(raw) ? raw : Object.values(raw).find(Array.isArray) || [];
+            const formatted = arr.map((ch, i) => ({
+              title: ch.TITLE || ch.title || ch.category || ("باب " + (i + 1)),
+              items: (ch.TEXT || ch.items || ch.array || []).map(a => ({
+                text: typeof a === "string" ? a : (a.ARABIC_TEXT || a.text || ""),
+                count: parseInt(a.REPEAT ?? a.count ?? 1, 10) || 1
+              })).filter(a => a.text)
             }));
+            console.log("HISN_CHAPTERS:", formatted.length);
             fs.writeFileSync("www/hisn_data.js", "const hisnBook = " + JSON.stringify(formatted) + ";");
           '
           if [ -f "adhan.mp3" ]; then cp adhan.mp3 www/adhan.mp3; fi
@@ -60,7 +63,7 @@ jobs:
       - name: Build Android APK
         run: |
           mkdir -p ~/.gradle
-          cat > ~/.gradle/init.gradle << 'EOF'
+          cat > ~/.gradle/init.gradle <<-'EOF'
           allprojects {
             buildscript {
               repositories {
