@@ -74,12 +74,20 @@
 <div id="prayer-times-list" style="margin-top:10px"></div> <!-- 74 -->
 <button class="btn btn-dark" onclick="toggleAdhanAudio()">🔊 تجربة صوت تنبيه الأذان</button> <!-- 75 -->
 </div> <!-- 76 -->
-<div class="card"> <!-- 77 -->
+<di<div class="card"> <!-- 77 -->
 <h3>🔔 إعدادات التنبيهات اليومية</h3> <!-- 78 -->
-<p style="font-size:.85rem;margin-bottom:8px">تعمل التنبيهات تلقائياً في الخلفية:</p> <!-- 79 -->
-<button class="btn btn-purple" onclick="scheduleAllNotifications()">🔔 تفعيل وجدولة إشعارات الصلاة والورد</button> <!-- 80 -->
-<p id="notif-status" class="green-txt" style="margin-top:6px;text-align:center"></p> <!-- 81 -->
-</div> <!-- 82 -->
+<label style="font-size:.85rem;color:var(--blue)">موعد الورد اليومي:</label> <!-- 79 -->
+<input type="time" id="notif-wird-time" value="20:00"> <!-- 80 -->
+<label style="font-size:.85rem;color:var(--blue)">موعد أذكار الصباح:</label> <!-- 81 -->
+<input type="time" id="notif-morning-time" value="07:00"> <!-- 82 -->
+<label style="font-size:.85rem;color:var(--blue)">موعد أذكار المساء:</label> <!-- 83 -->
+<input type="time" id="notif-evening-time" value="17:30"> <!-- 84 -->
+<label style="font-size:.85rem;color:var(--blue)">موعد التمارين اليومية:</label> <!-- 85 -->
+<input type="time" id="notif-workout-time" value="18:30"> <!-- 86 -->
+<p style="font-size:.8rem;color:var(--green);margin:6px 0">يُجدول تنبيه شرب الماء تلقائياً كل 3 ساعات.</p> <!-- 87 -->
+<button class="btn btn-purple" onclick="scheduleAllNotifications()">🔔 حفظ وجدولة جميع الإشعارات</button> <!-- 88 -->
+<p id="notif-status" class="green-txt" style="margin-top:6px;text-align:center"></p> <!-- 89 -->
+</div> <!-- 90 -->
 </div> <!-- 83 -->
 <div id="sub-worship" class="sub"> <!-- 84 -->
 <div class="card" style="text-align:center"> <!-- 85 -->
