@@ -186,3 +186,138 @@ const ramadanTasks = [
   { id: 5, n: "الدعاء قبل الإفطار", d: "للصائم عند فطره دعوة لا تُرد" }
 ];
 async function renderRamadan() {
+  const c = document.getElementById('ramadan-checklist');
+  if (!c) return;
+  let ok = 0, html = "";
+  for (const x of ramadanTasks) {
+    const d = (await getData('ram_' + x.id)) === 'true';
+    if (d) ok++;
+    html += `<div class="nafila-card ${d ? 'done' : ''}" onclick="togRam(${x.id})"><div><strong>${x.n}</strong><br><span class="nafila-badge">${x.d}</span></div><span>${d ? '✅' : '⬜'}</span></div>`;
+  }
+  c.innerHTML = html;
+  const p = Math.round((ok / ramadanTasks.length) * 100);
+  document.getElementById('ramadan-progress-fill').style.width = p + '%';
+  document.getElementById('ramadan-progress-text').innerText = `إنجازك الرمضاني اليوم: ${ok} من ${ramadanTasks.length} (${p}%)`;
+}
+async function togRam(id) {
+  const cur = await getData('ram_' + id);
+  await setData('ram_' + id, !(cur === 'true'));
+  renderRamadan();
+}
+function updateRamadanCountdown() {
+  const labelEl = document.getElementById('ramadan-countdown-label');
+  const timerEl = document.getElementById('ramadan-countdown');
+  if (!labelEl || !timerEl || !prayerDateObjs["المغرب"]) return;
+  const now = new Date();
+  let targetTime = null, labelText = "";
+  if (now < prayerDateObjs["الفجر"]) { targetTime = prayerDateObjs["الفجر"]; labelText = "⏳ المتبقي على أذان الفجر (الإمساك):"; }
+  else if (now < prayerDateObjs["المغرب"]) { targetTime = prayerDateObjs["المغرب"]; labelText = "🌅 المتبقي على أذان المغرب (الإفطار):"; }
+  else { targetTime = new Date(prayerDateObjs["الفجر"].getTime() + 86400000); labelText = "🌙 المتبقي على فجر الغد (السحور):"; }
+  const diff = Math.max(0, Math.floor((targetTime - now) / 1000));
+  labelEl.innerText = labelText;
+  timerEl.innerText = `${Math.floor(diff / 3600).toString().padStart(2, '0')}:${Math.floor((diff % 3600) / 60).toString().padStart(2, '0')}:${(diff % 60).toString().padStart(2, '0')}`;
+}
+let cnt = 0;
+function changeDhikr() {
+  document.getElementById('current-dhikr-text').innerText = document.getElementById('dhikr-select').value;
+  resetTasbih();
+}
+async function addTasbih() {
+  cnt++;
+  document.getElementById('tasbih-count').innerText = cnt;
+  await setData('tc', cnt);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+async function resetTasbih() {
+  cnt = 0;
+  document.getElementById('tasbih-count').innerText = cnt;
+  await setData('tc', cnt);
+}
+function calcZakat() {
+  const a = parseFloat(document.getElementById('zakat-amount').value);
+  document.getElementById('zakat-result').innerText = a > 0 ? "الزكاة الواجبة: " + (a * 0.025).toFixed(2) : "";
+}
+let tInt, tLeft = 45, isRest = false;
+function startTimer(sec) {
+  if (sec) { tLeft = sec; isRest = (sec === 15); }
+  clearInterval(tInt);
+  document.getElementById('timer-mode').innerText = isRest ? "⏳ وقت الراحة" : "🔥 وقت التمرين";
+  tInt = setInterval(() => {
+    if (tLeft <= 0) { clearInterval(tInt); document.getElementById('workout-timer').innerText = "أحسنت! ✓"; return; }
+    tLeft--;
+    document.getElementById('workout-timer').innerText = `${Math.floor(tLeft / 60).toString().padStart(2, '0')}:${(tLeft % 60).toString().padStart(2, '0')}`;
+  }, 1000);
+}
+function resetTimer() {
+  clearInterval(tInt);
+  tLeft = 45;
+  document.getElementById('timer-mode').innerText = "جاهز للتمرين";
+  document.getElementById('workout-timer').innerText = "00:45";
+}
+async function saveHabit() {
+  const qDate = document.getElementById('quit-date').value;
+  const dCost = document.getElementById('daily-cost').value || "0";
+  if (!qDate) { alert("يرجى اختيار تاريخ التوقف أولاً"); return; }
+  await setData('quitDate', qDate);
+  await setData('dailyCost', dCost);
+  calcHabitStats(qDate, parseFloat(dCost));
+  const msg = document.getElementById('habit-saved-msg');
+  if (msg) msg.innerText = "تم حفظ البيانات في ذاكرة الهاتف بنجاح ✓";
+}
+function calcHabitStats(qDate, dCost) {
+  if (!qDate) return;
+  const start = new Date(qDate), now = new Date();
+  start.setHours(0, 0, 0, 0);
+  now.setHours(0, 0, 0, 0);
+  const diffDays = Math.max(0, Math.floor((now - start) / 86400000));
+  document.getElementById('clean-days').innerText = diffDays;
+  document.getElementById('saved-money').innerText = (diffDays * (dCost || 0)).toFixed(0);
+}
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  const target = document.getElementById('tab-' + id);
+  if (target) {
+    target.classList.add('active');
+    if (!target.querySelector('.sub.active')) {
+      const firstSub = target.querySelector('.sub');
+      if (firstSub) firstSub.classList.add('active');
+    }
+  }
+  if (btn) btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+function showSub(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  const parentTab = target.closest('.tab') || document;
+  parentTab.querySelectorAll('.sub').forEach(s => s.classList.remove('active'));
+  target.classList.add('active');
+}
+setInterval(() => {
+  const n = new Date();
+  const c = n.getHours().toString().padStart(2, '0') + ":" + n.getMinutes().toString().padStart(2, '0');
+  if (Object.values(todayPrayers).includes(c) && n.getSeconds() === 0) toggleAdhanAudio();
+  updateRamadanCountdown();
+}, 1000);
+async function initAppData() {
+  renderSurahs();
+  const savedPage = await getData('wirdPage');
+  if (savedPage) { currentPage = parseInt(savedPage); updateWird(); }
+  const savedCnt = await getData('tc');
+  if (savedCnt) { cnt = parseInt(savedCnt); const tEl = document.getElementById('tasbih-count'); if (tEl) tEl.innerText = cnt; }
+  const savedLat = await getData('lat'), savedLng = await getData('lng');
+  if (savedLat && savedLng) calcP(parseFloat(savedLat), parseFloat(savedLng));
+  const savedQuit = await getData('quitDate'), savedCost = await getData('dailyCost');
+  if (savedQuit) {
+    const qEl = document.getElementById('quit-date'), cEl = document.getElementById('daily-cost');
+    if (qEl) qEl.value = savedQuit;
+    if (cEl && savedCost) cEl.value = savedCost;
+    calcHabitStats(savedQuit, parseFloat(savedCost || "0"));
+  }
+  renderNawafil();
+  renderRamadan();
+}
+initAppData();
+
+  
