@@ -59,6 +59,19 @@ jobs:
           node --check www/app.js
       - name: Build Android APK
         run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle << 'EOF'
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url "https://googleapis.com" }
+              }
+            }
+            repositories {
+              maven { url "https://googleapis.com" }
+            }
+          }
+          EOF
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then npx cap init "مسك الختام" "com.misk.alkhitam" --web-dir www; fi
           if [ ! -d "android" ]; then npx cap add android; fi
           mkdir -p assets
@@ -66,7 +79,7 @@ jobs:
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --max-workers=2 --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
