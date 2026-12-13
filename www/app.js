@@ -24,14 +24,14 @@ async function getData(key) {
 
 const surahNames = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
 let mushafPages = {};
-let currentPage = parseInt(localStorage.getItem('wirdPage')) || 1;
+let currentPage = parseInt(localStorage.getItem("wirdPage"), 10) || 1;
 
 function renderSurahs() {
-  const g = document.getElementById('surah-grid');
+  const g = document.getElementById("surah-grid");
   if (!g) return;
   g.innerHTML = "";
   surahNames.forEach((n, i) => {
-    const c = document.createElement('div');
+    const c = document.createElement("div");
     c.className = "surah-card";
     c.innerHTML = `<span class="surah-num">${i + 1}</span><strong>سورة ${n}</strong>`;
     c.onclick = () => openSurah(n);
@@ -39,7 +39,7 @@ function renderSurahs() {
   });
 }
 
-fetch('quran_pages.json').then(r => r.json()).then(d => {
+fetch("quran_pages.json").then(r => r.json()).then(d => {
   mushafPages = d;
   updateWird();
 }).catch(() => {});
@@ -48,48 +48,48 @@ function openSurah(n) {
   const k = Object.keys(mushafPages);
   if (!k.length) return;
   const f = k.find(p => mushafPages[p].some(v => v.surah.includes(n)));
-  openMushafPage(f ? parseInt(f) : 1);
+  openMushafPage(f ? parseInt(f, 10) : 1);
 }
 
 function openMushafPage(p) {
   const k = Object.keys(mushafPages);
   if (!k.length) return;
   const t = k.length;
-  currentPage = Math.max(1, Math.min(parseInt(p) || 1, t));
-  document.getElementById('surah-list-view').style.display = 'none';
-  document.getElementById('surah-reader-view').style.display = 'block';
+  currentPage = Math.max(1, Math.min(parseInt(p, 10) || 1, t));
+  document.getElementById("surah-list-view").style.display = "none";
+  document.getElementById("surah-reader-view").style.display = "block";
   const d = mushafPages[currentPage];
-  document.getElementById('page-indicator').innerText = `صفحة ${currentPage} من ${t} — ${d[0].surah}`;
+  document.getElementById("page-indicator").innerText = `صفحة ${currentPage} من ${t} — ${d[0].surah}`;
   let h = "";
   d.forEach(v => {
     if (v.first) h += `<div class="surah-banner">﷽<br>${v.surah}</div>`;
     h += `${v.text} <span class="ayah-num">﴿${v.num}﴾</span> `;
   });
-  document.getElementById('quran-display').innerHTML = h;
+  document.getElementById("quran-display").innerHTML = h;
   window.scrollTo(0, 0);
 }
 
 async function saveWird() {
-  await setData('wirdPage', currentPage);
+  await setData("wirdPage", currentPage);
   updateWird();
   alert("تم حفظ صفحة " + currentPage + " كورد يومي في ذاكرة الهاتف ✓");
 }
 
 function updateWird() {
-  const e = document.getElementById('wird-status');
+  const e = document.getElementById("wird-status");
   if (e) e.innerText = "علامة الورد اليومي: صفحة " + currentPage;
 }
 
 function backToSurahs() {
-  document.getElementById('surah-reader-view').style.display = 'none';
-  document.getElementById('surah-list-view').style.display = 'block';
+  document.getElementById("surah-reader-view").style.display = "none";
+  document.getElementById("surah-list-view").style.display = "block";
 }
 
 const defaultHisn = [
   {
     title: "أذكار الصباح",
     items: [
-      { text: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ...", count: 1 },
+      { text: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ.", count: 1 },
       { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.", count: 1 },
       { text: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", count: 3 }
     ]
@@ -112,23 +112,23 @@ const defaultHisn = [
   {
     title: "سيد الاستغفار وأذكار بعد الصلاة",
     items: [
-      { text: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ...", count: 1 },
+      { text: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ.", count: 1 },
       { text: "أَسْتَغْفِرُ اللَّهَ (ثلاثاً)، اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.", count: 1 }
     ]
   }
 ];
 
 function getHisnData() {
-  return (typeof hisnBook !== 'undefined' && Array.isArray(hisnBook) && hisnBook.length) ? hisnBook : defaultHisn;
+  return (typeof hisnBook !== "undefined" && Array.isArray(hisnBook) && hisnBook.length) ? hisnBook : defaultHisn;
 }
 
 function renderHisn(list) {
-  const c = document.getElementById('hisn-list');
+  const c = document.getElementById("hisn-list");
   if (!c) return;
-  const data = list || getHisnData();
+  const data = Array.isArray(list) ? list : getHisnData();
   c.innerHTML = "";
   data.forEach((ch, i) => {
-    const d = document.createElement('div');
+    const d = document.createElement("div");
     d.className = "surah-card";
     d.style.marginBottom = "8px";
     d.innerHTML = `<span class="surah-num">${i + 1}</span><strong>${ch.title}</strong>`;
@@ -138,16 +138,16 @@ function renderHisn(list) {
 }
 
 function filterHisn(q) {
-  const term = (q || "").trim();
-  renderHisn(getHisnData().filter(c => c.title.includes(term)));
+  const term = String(q || "").trim();
+  renderHisn(getHisnData().filter(ch => ch.title.includes(term)));
 }
 
 function openHisn(ch) {
-  const c = document.getElementById('hisn-list');
+  const c = document.getElementById("hisn-list");
   if (!c) return;
   c.innerHTML = `<button class="btn btn-dark" onclick="renderHisn()">➡️ رجوع لأبواب حصن المسلم</button><h3 style="margin-top:8px">${ch.title}</h3>`;
   ch.items.forEach(x => {
-    const b = document.createElement('div');
+    const b = document.createElement("div");
     b.className = "dhikr-box";
     b.innerHTML = `<p>${x.text}</p><button class="dhikr-btn" onclick="decD(this)">التكرار المتبقي: ${x.count}</button>`;
     c.appendChild(b);
@@ -155,7 +155,7 @@ function openHisn(ch) {
 }
 
 function decD(b) {
-  const n = parseInt(b.innerText.replace(/\D/g, ''), 10);
+  const n = parseInt(b.innerText.replace(/\D/g, ""), 10);
   if (n > 1) b.innerText = "التكرار المتبقي: " + (n - 1);
   else {
     b.innerText = "تم بحمد الله ✓";
@@ -174,14 +174,9 @@ const wuduSteps = [
 ];
 
 function renderWudu() {
-  const c = document.getElementById('wudu-visual-list');
+  const c = document.getElementById("wudu-visual-list");
   if (!c) return;
-  c.innerHTML = wuduSteps.map(s => `
-    <div class="visual-card">
-      <div class="visual-svg"><strong style="color:var(--gold);font-size:1.5rem">${s.n}</strong></div>
-      <div class="visual-info"><h4>${s.t}</h4><p>${s.d}</p></div>
-    </div>`).join('') + `
-    <div class="tashahhud-box"><strong>دعاء بعد الوضوء:</strong> أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.</div>`;
+  c.innerHTML = wuduSteps.map(s => `<div class="visual-card"><div class="visual-svg"><strong style="color:var(--gold);font-size:1.5rem">${s.n}</strong></div><div class="visual-info"><h4>${s.t}</h4><p>${s.d}</p></div></div>`).join("") + `<div class="tashahhud-box"><strong>دعاء بعد الوضوء:</strong> أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.</div>`;
 }
 
 const salahSteps = [
@@ -194,14 +189,9 @@ const salahSteps = [
 ];
 
 function renderSalah() {
-  const c = document.getElementById('salah-visual-list');
+  const c = document.getElementById("salah-visual-list");
   if (!c) return;
-  c.innerHTML = salahSteps.map(s => `
-    <div class="visual-card">
-      <div class="visual-svg"><strong style="color:var(--gold);font-size:1.5rem">${s.n}</strong></div>
-      <div class="visual-info"><h4>${s.t}</h4><p>${s.d}</p></div>
-    </div>`).join('') + `
-    <div class="tashahhud-box"><strong>التشهد الكامل والصلاة الإبراهيمية:</strong><br>التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ.</div>`;
+  c.innerHTML = salahSteps.map(s => `<div class="visual-card"><div class="visual-svg"><strong style="color:var(--gold);font-size:1.5rem">${s.n}</strong></div><div class="visual-info"><h4>${s.t}</h4><p>${s.d}</p></div></div>`).join("") + `<div class="tashahhud-box"><strong>التشهد الكامل والصلاة الإبراهيمية:</strong><br>التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ.</div>`;
 }
 
 const fitnessItems = [
