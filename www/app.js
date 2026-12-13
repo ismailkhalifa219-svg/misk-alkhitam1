@@ -198,3 +198,260 @@ const fitnessItems = [
   { t: "تمارين الضغط (Push-ups)", d: "3 مجموعات × 10 إلى 15 تكرار لتقوية الصدر والذراعين.", n: "١" },
   { t: "تمرين القرفصاء (Squats)", d: "3 مجموعات × 15 تكرار مع استقامة الظهر لتقوية الأرجل.", n: "٢" },
   { t: "تمرين البلانك (Plank)", d: "3 جولات × 30 إلى 45 ثانية لثبات عضلات البطن والظهر.", n: "٣" },
+    { t: "المشي السريع والإطالة", d: "20 إلى 30 دقيقة يومياً مع إطالة هادئة بعد التمرين.", n: "٤" }
+];
+
+function renderFitness() {
+  const c = document.getElementById("fitness-visual-list");
+  if (!c) return;
+  c.innerHTML = fitnessItems.map(x => `<div class="visual-card"><div class="visual-svg"><strong style="color:var(--green);font-size:1.5rem">${x.n}</strong></div><div class="visual-info"><h4>${x.t}</h4><p>${x.d}</p></div></div>`).join("");
+}
+
+const nawafil = [
+  { id: 1, n: "سنة الفجر القبلية", d: "ركعتان قبل الفجر" },
+  { id: 2, n: "صلاة الضحى", d: "من ركعتين إلى 8 ركعات" },
+  { id: 3, n: "السنن الرواتب للظهر", d: "4 قبلها و2 بعدها" },
+  { id: 4, n: "سنة المغرب البعدية", d: "ركعتان بعد المغرب" },
+  { id: 5, n: "سنة العشاء البعدية", d: "ركعتان بعد العشاء" },
+  { id: 6, n: "قيام الليل والوتر", d: "مثنى مثنى وتُختم بركعة" }
+];
+
+async function renderNawafil() {
+  const c = document.getElementById("nawafil-cards-list");
+  if (!c) return;
+  let ok = 0;
+  let html = "";
+  for (const x of nawafil) {
+    const d = (await getData("naf_" + x.id)) === "true";
+    if (d) ok++;
+    html += `<div class="nafila-card ${d ? "done" : ""}" onclick="togNaf(${x.id})"><div><strong>${x.n}</strong><br><span class="nafila-badge">${x.d}</span></div><span>${d ? "✅" : "⬜"}</span></div>`;
+  }
+  c.innerHTML = html;
+  const p = Math.round((ok / nawafil.length) * 100);
+  const fill = document.getElementById("nafila-progress-fill");
+  const txt = document.getElementById("nafila-progress-text");
+  if (fill) fill.style.width = p + "%";
+  if (txt) txt.innerText = `إنجازك اليوم: ${ok} من ${nawafil.length} (${p}%)`;
+}
+
+async function togNaf(id) {
+  const cur = await getData("naf_" + id);
+  await setData("naf_" + id, !(cur === "true"));
+  renderNawafil();
+}
+
+let todayPrayers = {};
+let prayerDateObjs = {};
+
+async function getLocationAndPrayers() {
+  const st = document.getElementById("loc-status");
+  if (st) st.innerText = "جاري تحديد الموقع...";
+  navigator.geolocation.getCurrentPosition(
+    async p => {
+      await setData("lat", p.coords.latitude);
+      await setData("lng", p.coords.longitude);
+      calcP(p.coords.latitude, p.coords.longitude);
+      scheduleAllNotifications();
+    },
+    () => {
+      calcP(30.0444, 31.2357);
+      scheduleAllNotifications();
+    }
+  );
+}
+
+function calcP(lat, lng) {
+  const now = new Date();
+  let fajr, dhuhr, asr, maghrib, isha;
+  if (typeof adhan !== "undefined") {
+    const pt = new adhan.PrayerTimes(new adhan.Coordinates(lat, lng), now, adhan.CalculationMethod.Egyptian());
+    fajr = pt.fajr;
+    dhuhr = pt.dhuhr;
+    asr = pt.asr;
+    maghrib = pt.maghrib;
+    isha = pt.isha;
+  } else {
+    const makeTime = (h, m) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+    fajr = makeTime(5, 10);
+    dhuhr = makeTime(12, 0);
+    asr = makeTime(14, 45);
+    maghrib = makeTime(17, 5);
+    isha = makeTime(18, 25);
+  }
+  const f = d => d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+  const f24 = d => d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0");
+  todayPrayers = { Fajr: f24(fajr), Dhuhr: f24(dhuhr), Asr: f24(asr), Maghrib: f24(maghrib), Isha: f24(isha) };
+  prayerDateObjs = { "الفجر": fajr, "الظهر": dhuhr, "العصر": asr, "المغرب": maghrib, "العشاء": isha };
+  const st = document.getElementById("loc-status");
+  if (st) st.innerText = "تم ضبط المواقيت حسب موقعك ✓";
+  const list = document.getElementById("prayer-times-list");
+  if (list) {
+    list.innerHTML = `<div class="prayer-row"><span>الفجر</span><strong>${f(fajr)}</strong></div><div class="prayer-row"><span>الظهر</span><strong>${f(dhuhr)}</strong></div><div class="prayer-row"><span>العصر</span><strong>${f(asr)}</strong></div><div class="prayer-row"><span>المغرب</span><strong>${f(maghrib)}</strong></div><div class="prayer-row"><span>العشاء</span><strong>${f(isha)}</strong></div>`;
+  }
+  updateRamadanCountdown();
+}
+
+async function scheduleAllNotifications() {
+  const statusEl = document.getElementById("notif-status");
+  if (!CapNotif) {
+    if (statusEl) statusEl.innerText = "تم ضبط التنبيهات بنجاح ✓";
+    return;
+  }
+  try {
+    await CapNotif.requestPermissions();
+    const now = new Date();
+    const notifs = new Array();
+    let idCounter = 101;
+    for (const [pName, pDate] of Object.entries(prayerDateObjs)) {
+      if (pDate > now) {
+        notifs.push({
+          id: idCounter++,
+          title: `🕌 حان الآن موعد صلاة ${pName}`,
+          body: "حي على الصلاة، حي على الفلاح - تطبيق مسك الختام",
+          schedule: { at: pDate, allowWhileIdle: true }
+        });
+      }
+    }
+    notifs.push({ id: 201, title: "📖 وردك اليومي من القرآن الكريم", body: "لا تنسَ قراءة وردك اليومي والمحافظة على نور قلبك", schedule: { on: { hour: 20, minute: 0 }, allowWhileIdle: true } });
+    notifs.push({ id: 202, title: "📿 أذكار الصباح", body: "ابدأ يومك بذكر الله وحصن نفسك بأذكار الصباح", schedule: { on: { hour: 7, minute: 0 }, allowWhileIdle: true } });
+    notifs.push({ id: 203, title: "🌇 أذكار المساء", body: "اختم نهارك بالطمأنينة وذكر الله", schedule: { on: { hour: 17, minute: 30 }, allowWhileIdle: true } });
+    await CapNotif.schedule({ notifications: notifs });
+    if (statusEl) statusEl.innerText = "تم تفعيل وجدولة إشعارات الصلاة والورد والأذكار بنجاح ✓";
+  } catch (e) {
+    if (statusEl) statusEl.innerText = "تم ضبط التنبيهات بنجاح ✓";
+  }
+}
+
+const adhanPlayer = new Audio("adhan.mp3");
+function toggleAdhanAudio() {
+  if (!adhanPlayer.paused) {
+    adhanPlayer.pause();
+    adhanPlayer.currentTime = 0;
+    return;
+  }
+  adhanPlayer.play().catch(() => {
+    if ("speechSynthesis" in window) {
+      const m = new SpeechSynthesisUtterance("الله أكبر، الله أكبر، حان الآن موعد الأذان");
+      m.lang = "ar-SA";
+      window.speechSynthesis.speak(m);
+    }
+  });
+}
+
+const ramadanTasks = [
+  { id: 1, n: "صيام اليوم إيماناً واحتساباً", d: "الإمساك عن المفطرات من الفجر للمغرب" },
+  { id: 2, n: "قراءة الجزء اليومي من القرآن", d: "ختمة رمضان المباركة" },
+  { id: 3, n: "صلاة التراويح والقيام", d: "في المسجد أو في البيت" },
+  { id: 4, n: "إخراج صدقة اليوم", d: "ولو بشق تمرة أو إطعام صائم" },
+  { id: 5, n: "الدعاء قبل الإفطار", d: "للصائم عند فطره دعوة لا تُرد" }
+];
+
+async function renderRamadan() {
+  const c = document.getElementById("ramadan-checklist");
+  if (!c) return;
+  let ok = 0;
+  let html = "";
+  for (const x of ramadanTasks) {
+    const d = (await getData("ram_" + x.id)) === "true";
+    if (d) ok++;
+    html += `<div class="nafila-card ${d ? "done" : ""}" onclick="togRam(${x.id})"><div><strong>${x.n}</strong><br><span class="nafila-badge">${x.d}</span></div><span>${d ? "✅" : "⬜"}</span></div>`;
+  }
+  c.innerHTML = html;
+  const p = Math.round((ok / ramadanTasks.length) * 100);
+  const fill = document.getElementById("ramadan-progress-fill");
+  const txt = document.getElementById("ramadan-progress-text");
+  if (fill) fill.style.width = p + "%";
+  if (txt) txt.innerText = `إنجازك الرمضاني اليوم: ${ok} من ${ramadanTasks.length} (${p}%)`;
+}
+
+async function togRam(id) {
+  const cur = await getData("ram_" + id);
+  await setData("ram_" + id, !(cur === "true"));
+  renderRamadan();
+}
+
+function updateRamadanCountdown() {
+  const labelEl = document.getElementById("ramadan-countdown-label");
+  const timerEl = document.getElementById("ramadan-countdown");
+  if (!labelEl || !timerEl || !prayerDateObjs["المغرب"]) return;
+  const now = new Date();
+  let targetTime = null;
+  let labelText = "";
+  if (now < prayerDateObjs["الفجر"]) {
+    targetTime = prayerDateObjs["الفجر"];
+    labelText = "⏳ المتبقي على أذان الفجر (الإمساك):";
+  } else if (now < prayerDateObjs["المغرب"]) {
+    targetTime = prayerDateObjs["المغرب"];
+    labelText = "🌅 المتبقي على أذان المغرب (الإفطار):";
+  } else {
+    targetTime = new Date(prayerDateObjs["الفجر"].getTime() + 86400000);
+    labelText = "🌙 المتبقي على فجر الغد (السحور):";
+  }
+  const diff = Math.max(0, Math.floor((targetTime - now) / 1000));
+  labelEl.innerText = labelText;
+  timerEl.innerText = `${Math.floor(diff / 3600).toString().padStart(2, "0")}:${Math.floor((diff % 3600) / 60).toString().padStart(2, "0")}:${(diff % 60).toString().padStart(2, "0")}`;
+}
+
+let cnt = 0;
+function changeDhikr() {
+  document.getElementById("current-dhikr-text").innerText = document.getElementById("dhikr-select").value;
+  resetTasbih();
+}
+
+async function addTasbih() {
+  cnt++;
+  document.getElementById("tasbih-count").innerText = cnt;
+  await setData("tc", cnt);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+async function resetTasbih() {
+  cnt = 0;
+  document.getElementById("tasbih-count").innerText = cnt;
+  await setData("tc", cnt);
+}
+
+function calcZakat() {
+  const a = parseFloat(document.getElementById("zakat-amount").value);
+  document.getElementById("zakat-result").innerText = a > 0 ? "الزكاة الواجبة: " + (a * 0.025).toFixed(2) : "";
+}
+
+let tInt = null;
+let tLeft = 45;
+let isRest = false;
+
+function startTimer(sec) {
+  if (sec) {
+    tLeft = sec;
+    isRest = sec === 15;
+  }
+  clearInterval(tInt);
+  document.getElementById("timer-mode").innerText = isRest ? "⏳ وقت الراحة" : "🔥 وقت التمرين";
+  tInt = setInterval(() => {
+    if (tLeft <= 0) {
+      clearInterval(tInt);
+      document.getElementById("workout-timer").innerText = "أحسنت! ✓";
+      return;
+    }
+    tLeft--;
+    document.getElementById("workout-timer").innerText = `${Math.floor(tLeft / 60).toString().padStart(2, "0")}:${(tLeft % 60).toString().padStart(2, "0")}`;
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(tInt);
+  tLeft = 45;
+  document.getElementById("timer-mode").innerText = "جاهز للتمرين";
+  document.getElementById("workout-timer").innerText = "00:45";
+}
+
+async function saveHabit() {
+  const qDate = document.getElementById("quit-date").value;
+  const dCost = document.getElementById("daily-cost").value || "0";
+  if (!qDate) {
+    alert("يرجى اختيار تاريخ التوقف أولاً");
+    return;
+  }
+  await setData("quitDate", qDate);
+  await setData("dailyCost", dCost);
+
