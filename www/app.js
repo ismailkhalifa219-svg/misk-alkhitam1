@@ -231,8 +231,97 @@ let gotAbsoluteCompass = false; // 104
 function drawCompassTicks() { const g = document.getElementById("compass-ticks"); if (!g || g.children.length) return; let html = ""; for (let deg = 0; deg < 360; deg += 15) { const isMajor = deg % 45 === 0; const y2 = isMajor ? 18 : 14; const stroke = deg === 0 ? "#f7768e" : (isMajor ? "#e0af68" : "rgba(169,177,214,0.4)"); html += `<line x1="120" y1="8" x2="120" y2="${y2}" stroke="${stroke}" stroke-width="${isMajor ? 2 : 1}" transform="rotate(${deg} 120 120)"/>`; } g.innerHTML = html; } // 105
 function updateQiblaMarkerOnDial() { const marker = document.getElementById("qibla-kaaba-marker"); if (marker) marker.setAttribute("transform", `rotate(${qiblaAngle} 120 120)`); } // 106
 async function calcQibla(refreshGps) { drawCompassTicks(); if (refreshGps && navigator.geolocation) { await new Promise(res => navigator.geolocation.getCurrentPosition(async p => { await setData("lat", p.coords.latitude); await setData("lng", p.coords.longitude); res(); }, () => res(), { enableHighAccuracy: true, timeout: 8000 })); } const sLat = await getData("lat"); const sLng = await getData("lng"); const latDeg = sLat ? parseFloat(sLat) : 30.0444; const lngDeg = sLng ? parseFloat(sLng) : 31.2357; if (typeof adhan !== "undefined" && typeof adhan.Qibla === "function") { qiblaAngle = (adhan.Qibla(new adhan.Coordinates(latDeg, lngDeg)) + 360) % 360; } else { const lat = latDeg * Math.PI / 180; const lng = lngDeg * Math.PI / 180; const kLat = 21.422487 * Math.PI / 180; const kLng = 39.826206 * Math.PI / 180; const dLng = kLng - lng; qiblaAngle = (Math.atan2(Math.sin(dLng), Math.cos(lat) * Math.tan(kLat) - Math.sin(lat) * Math.cos(dLng)) * 180 / Math.PI + 360) % 360; } updateQiblaMarkerOnDial(); const info = document.getElementById("qibla-info"); if (info) info.innerText = `زاوية القبلة: ${Math.round(qiblaAngle)}° من الشمال (${sLat ? "GPS" : "افتراضي"})`; } // 107
-function handleCompass(e, isAbsolute) { if (isAbsolute && typeof e.alpha === "number" && !Number.isNaN(e.alpha)) { gotAbsoluteCompass = true; } else if (!isAbsolute && gotAbsoluteCompass) { return; } let rawHeading = null; if (typeof e.webkitCompassHeading === "number" && !Number.isNaN(e.webkitCompassHeading)) { rawHeading = e.webkitCompassHeading; } else if (typeof e.alpha === "number" && !Number.isNaN(e.alpha)) { if (!isAbsolute && e.absolute !== true) return; rawHeading = (360 - e.alpha) % 360; } if (rawHeading === null) return; compassActive = true; const screenAngle = window.screen?.orientation?.angle ?? window.orientation ?? 0; const targetHeading = (rawHeading - screenAngle + 360) % 360; if (smoothHeading === null) { smoothHeading = targetHeading; } else { let delta = targetHeading - smoothHeading; if (delta > 180) delta -= 360; if (delta < -180) delta += 360; smoothHeading = (smoothHeading + delta * 0.25 + 360) % 360; } const dial = document.getElementById("qibla-dial"); if (dial) dial.style.transform = `rotate(${-smoothHeading}deg)`; const diff = (qiblaAngle - smoothHeading + 360) % 360; const isAligned = diff <= 7 || diff >= 353; const box = document.getElementById("compass-box"); if (box) box.classList.toggle("aligned", isAligned); const info = document.getElementById("qibla-info"); if (info) { if (isAligned) { info.innerText = `أنت الآن باتجاه القبلة تماماً ✓ (${Math.round(qiblaAngle)}°)`; } else { const turnDeg = Math.round(diff <= 180 ? diff : 360 - diff); const turnDir = diff <= 180 ? "يميناً" : "يساراً"; info.innerText = `القبلة: ${Math.round(qiblaAngle)}° — أدر الهاتف ${turnDeg}° ${turnDir}`; } } } // 108
-const onAbsCompassEvent = e => handleCompass(e, true); const onRelCompassEvent = e => handleCompass(e, false); function enableQiblaCompass() { smoothHeading = null; compassActive = false; gotAbsoluteCompass = false; calcQibla(true); window.removeEventListener("deviceorientationabsolute", onAbsCompassEvent, true); window.removeEventListener("deviceorientation", onRelCompassEvent, true); if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") { DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") window.addEventListener("deviceorientation", onRelCompassEvent, true); }).catch(() => {}); } else { window.addEventListener("deviceorientationabsolute", onAbsCompassEvent, true); window.addEventListener("deviceorientation", onRelCompassEvent, true); setTimeout(() => { if (!compassActive) { const info = document.getElementById("qibla-info"); if (info) info.innerText = `زاوية القبلة: ${Math.round(qiblaAngle)}° من الشمال (حرّك الهاتف على شكل 8 لمعايرة البوصلة)`; } }, 1800); } } // 109
+let absSensor = null; // 108a
+function updateCompassUI(rawHeading) {
+  compassActive = true;
+  const screenAngle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
+  const targetHeading = (rawHeading - screenAngle + 360) % 360;
+  if (smoothHeading === null) {
+    smoothHeading = targetHeading;
+  } else {
+    let delta = targetHeading - smoothHeading;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    smoothHeading = (smoothHeading + delta * 0.25 + 360) % 360;
+  }
+  const dial = document.getElementById("qibla-dial");
+  if (dial) dial.style.transform = `rotate(${-smoothHeading}deg)`;
+  const diff = (qiblaAngle - smoothHeading + 360) % 360;
+  const isAligned = diff <= 7 || diff >= 353;
+  const box = document.getElementById("compass-box");
+  if (box) box.classList.toggle("aligned", isAligned);
+  const info = document.getElementById("qibla-info");
+  if (info) {
+    if (isAligned) {
+      info.innerText = `أنت الآن باتجاه القبلة تماماً ✓ (${Math.round(qiblaAngle)}°)`;
+    } else {
+      const turnDeg = Math.round(diff <= 180 ? diff : 360 - diff);
+      const turnDir = diff <= 180 ? "يميناً" : "يساراً";
+      info.innerText = `القبلة: ${Math.round(qiblaAngle)}° — أدر الهاتف ${turnDeg}° ${turnDir}`;
+    }
+  }
+} // 108b
+
+function handleCompass(e, isAbsolute) {
+  if (absSensor) return;
+  if (isAbsolute && typeof e.alpha === "number" && !Number.isNaN(e.alpha)) {
+    gotAbsoluteCompass = true;
+  } else if (!isAbsolute && gotAbsoluteCompass) {
+    return;
+  }
+  let rawHeading = null;
+  if (typeof e.webkitCompassHeading === "number" && !Number.isNaN(e.webkitCompassHeading)) {
+    rawHeading = e.webkitCompassHeading;
+  } else if (typeof e.alpha === "number" && !Number.isNaN(e.alpha)) {
+    rawHeading = (360 - e.alpha) % 360;
+  }
+  if (rawHeading !== null) updateCompassUI(rawHeading);
+} // 108
+
+const onAbsCompassEvent = e => handleCompass(e, true);
+const onRelCompassEvent = e => handleCompass(e, false);
+function enableQiblaCompass() {
+  smoothHeading = null;
+  compassActive = false;
+  gotAbsoluteCompass = false;
+  calcQibla(true);
+  if (absSensor) { try { absSensor.stop(); } catch (e) {} absSensor = null; }
+  window.removeEventListener("deviceorientationabsolute", onAbsCompassEvent, true);
+  window.removeEventListener("deviceorientation", onRelCompassEvent, true);
+
+  if ("AbsoluteOrientationSensor" in window) {
+    try {
+      const sensor = new AbsoluteOrientationSensor({ frequency: 30, referenceFrame: "device" });
+      sensor.addEventListener("reading", () => {
+        const q = sensor.quaternion;
+        if (!q) return;
+        const siny = 2 * (q[3] * q[2] + q[0] * q[1]);
+        const cosy = 1 - 2 * (q[1] * q[1] + q[2] * q[2]);
+        const yawDeg = Math.atan2(siny, cosy) * (180 / Math.PI);
+        const heading = (360 - yawDeg) % 360;
+        updateCompassUI(heading);
+      });
+      sensor.addEventListener("error", () => { absSensor = null; });
+      sensor.start();
+      absSensor = sensor;
+    } catch (e) { absSensor = null; }
+  }
+
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    DeviceOrientationEvent.requestPermission().then(r => {
+      if (r === "granted") window.addEventListener("deviceorientation", onRelCompassEvent, true);
+    }).catch(() => {});
+  } else {
+    window.addEventListener("deviceorientationabsolute", onAbsCompassEvent, true);
+    window.addEventListener("deviceorientation", onRelCompassEvent, true);
+    setTimeout(() => {
+      if (!compassActive) {
+        const info = document.getElementById("qibla-info");
+        if (info) info.innerText = `زاوية القبلة: ${Math.round(qiblaAngle)}° من الشمال (حرّك الهاتف على شكل 8 أو تأكد من وجود بوصلة بالهاتف)`;
+      }
+    }, 2000);
+  }
+} // 109
 const waterGoal = 8; // 110
 function todayWaterKey() { const d = new Date(); return "water_" + d.getFullYear() + "_" + (d.getMonth() + 1) + "_" + d.getDate(); } // 111
 async function renderWater() { const raw = await getData(todayWaterKey()); const n = Math.max(0, parseInt(raw || "0", 10) || 0); const p = Math.min(100, Math.round((n / waterGoal) * 100)); const cEl = document.getElementById("water-count"); const tEl = document.getElementById("water-text"); const fEl = document.getElementById("water-fill"); if (cEl) cEl.innerText = n; if (tEl) tEl.innerText = n + " من " + waterGoal + " أكواب (" + p + "%)"; if (fEl) fEl.style.width = p + "%"; } // 112
