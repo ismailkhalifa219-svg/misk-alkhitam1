@@ -40,19 +40,18 @@
 <h3 style="margin-top:12px">فهرس السور (114 سورة)</h3> <!-- 40 -->
 <div id="surah-grid" class="grid"></div> <!-- 41 -->
 </div> <!-- 42 -->
-<div id="surah-reader-view" style="display:none"> <!-- 43 -->
-<div class="row-flex"> <!-- 44 -->
-<button class="btn btn-dark" onclick="backToSurahs()">➡️ الفهرس</button> <!-- 45 -->
-<button class="btn btn-gold" onclick="saveWird()">🔖 حفظ كورد</button> <!-- 46 -->
-</div> <!-- 47 -->
-<div class="mushaf-frame"> <!-- 48 -->
-<div id="page-indicator" class="page-ind"></div> <!-- 49 -->
-<div id="quran-display" class="quran-text"></div> <!-- 50 -->
-</div> <!-- 51 -->
-<div class="row-flex"> <!-- 52 -->
-<button class="btn" onclick="openMushafPage(currentPage+1)">⬅️ التالية</button> <!-- 53 -->
-<button class="btn btn-dark" onclick="openMushafPage(currentPage-1)">السابقة ➡️</button> <!-- 54 -->
-</div> <!-- 55 -->
+<div id="sub-qibla" class="sub"> <!-- 143 -->
+<div class="card" style="text-align:center"> <!-- 144 -->
+<h3 style="color:var(--gold)">🧭 اتجاه القبلة</h3> <!-- 145 -->
+<p id="qibla-info" class="green-txt">اضغط لتحديد الموقع وتفعيل البوصلة تلقائياً</p> <!-- 146 -->
+<div style="margin:14px auto;width:130px;height:130px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg)"> <!-- 147 -->
+<div id="qibla-arrow" style="font-size:3rem;transition:transform .12s linear">⬆️</div> <!-- 148 -->
+</div> <!-- 149 -->
+<button class="btn btn-gold" onclick="enableQiblaCompass()">📍 تحديث الموقع وتشغيل البوصلة</button> <!-- 150 -->
+</div> <!-- 151 -->
+</div> <!-- 152 -->
+</div> <!-- 153 -->
+<div id="tab-fitness" class="tab"> <!-- 154 -->
 </div> <!-- 56 -->
 </div> <!-- 57 -->
 <div id="sub-hisn" class="sub card"> <!-- 58 -->
