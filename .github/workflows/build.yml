@@ -112,6 +112,9 @@ jobs:
           EOF
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then npx cap init "مسك الختام" "com.misk.alkhitam" --web-dir www; fi
           if [ ! -d "android" ]; then npx cap add android; fi
+          mkdir -p android/app/src/main/res/raw
+          if [ -f "adhan.mp3" ]; then cp adhan.mp3 android/app/src/main/res/raw/adhan.mp3; fi
+          if [ -f "www/adhan.mp3" ] && [ ! -f "android/app/src/main/res/raw/adhan.mp3" ]; then cp www/adhan.mp3 android/app/src/main/res/raw/adhan.mp3; fi
           mkdir -p assets
           if [ -f "icon.png" ]; then cp icon.png assets/icon.png && npx capacitor-assets generate --android; fi
           npx cap sync android
