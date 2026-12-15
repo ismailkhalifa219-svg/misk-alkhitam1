@@ -8,7 +8,7 @@
 <script src="hisn_data.js"></script> <!-- 8 -->
 <script src="guides.js"></script> <!-- 9 -->
 <link rel="stylesheet" href="style.css"> <!-- 10 -->
-<style>header{position:relative}.bell-btn{position:absolute;left:12px;top:50%;transform:translateY(-50%);background:rgba(224,175,104,.15);border:1px solid var(--gold);color:var(--gold);border-radius:50%;width:40px;height:40px;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}.notif-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.notif-row label{font-size:.85rem;color:var(--blue);flex:1;text-align:right}.notif-row input[type="time"]{width:130px;min-width:130px;max-width:130px;margin:0;padding:8px;direction:ltr;text-align:center;box-sizing:border-box}</style> <!-- 11 -->
+<style>header{position:relative}.bell-btn{position:absolute;left:12px;top:50%;transform:translateY(-50%);background:rgba(224,175,104,.15);border:1px solid var(--gold);color:var(--gold);border-radius:50%;width:40px;height:40px;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}.notif-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.notif-row label{font-size:.85rem;color:var(--blue);flex:1;text-align:right}.notif-row input[type="time"]{width:130px;min-width:130px;max-width:130px;margin:0;padding:8px;direction:ltr;text-align:center;box-sizing:border-box}.compass-wrap{position:relative;width:230px;height:230px;margin:14px auto;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(circle,#24283b 0%,#1a1b26 85%);box-shadow:0 0 20px rgba(224,175,104,.18);display:flex;align-items:center;justify-content:center;transition:border-color .3s,box-shadow .3s}.compass-wrap.aligned{border-color:var(--green);box-shadow:0 0 26px rgba(158,206,106,.45)}.compass-top-pin{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:16px solid var(--green);z-index:10;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}.compass-dial{width:100%;height:100%;transition:transform .12s ease-out}.compass-center{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid var(--bg);z-index:5}</style> <!-- 11 -->
 </head> <!-- 12 -->
 <body> <!-- 13 -->
 <div class="outer-frame"> <!-- 14 -->
@@ -84,7 +84,7 @@
 <div class="notif-row"><label for="notif-morning-time">موعد أذكار الصباح:</label><input type="time" id="notif-morning-time" value="07:00"></div> <!-- 84 -->
 <div class="notif-row"><label for="notif-evening-time">موعد أذكار المساء:</label><input type="time" id="notif-evening-time" value="17:30"></div> <!-- 85 -->
 <div class="notif-row"><label for="notif-workout-time">موعد التمارين اليومية:</label><input type="time" id="notif-workout-time" value="18:30"></div> <!-- 86 -->
-<p style="font-size:.8rem;color:var(--green);margin:8px 0;text-align:center">يُجدول تنبيه شرب الماء تلقائياً كل 3 ساعات.</p> <!-- 87 -->
+<p style="font-size:.8rem;color:var(--green);margin:8px 0;text-align:center">يُجدول تنبيه شرب الماء كل 3 ساعات والتعافي كل ساعتين.</p> <!-- 87 -->
 <button class="btn btn-purple" onclick="scheduleAllNotifications()">🔔 حفظ وجدولة جميع الإشعارات</button> <!-- 88 -->
 <p id="notif-status" class="green-txt" style="margin-top:6px;text-align:center"></p> <!-- 89 -->
 </div> <!-- 90 -->
@@ -142,71 +142,88 @@
 </div> <!-- 142 -->
 <div id="sub-qibla" class="sub"> <!-- 143 -->
 <div class="card" style="text-align:center"> <!-- 144 -->
-<h3 style="color:var(--gold)">🧭 اتجاه القبلة</h3> <!-- 145 -->
-<p id="qibla-info" class="green-txt">اضغط لتحديد الموقع وتفعيل البوصلة تلقائياً</p> <!-- 146 -->
-<div style="margin:14px auto;width:130px;height:130px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg)"> <!-- 147 -->
-<div id="qibla-arrow" style="font-size:3rem;transition:transform .12s linear">⬆️</div> <!-- 148 -->
-</div> <!-- 149 -->
-<button class="btn btn-gold" onclick="enableQiblaCompass()">📍 تحديث الموقع وتشغيل البوصلة</button> <!-- 150 -->
-</div> <!-- 151 -->
-</div> <!-- 152 -->
-</div> <!-- 153 -->
-<div id="tab-fitness" class="tab"> <!-- 154 -->
-<div class="grid"> <!-- 155 -->
-<div class="menu-item" onclick="showSub('sub-fitness')">💪 التمارين</div> <!-- 156 -->
-<div class="menu-item" onclick="showSub('sub-habits')">🌱 التعافي</div> <!-- 157 -->
-<div class="menu-item" style="grid-column:1 / -1" onclick="showSub('sub-water');renderWater()">💧 شرب الماء</div> <!-- 158 -->
-</div> <!-- 159 -->
-<div id="sub-fitness" class="sub active"> <!-- 160 -->
-<div class="card" style="text-align:center"> <!-- 161 -->
-<h3 style="color:var(--green)">⏱️ المدرب الرياضي الذكي</h3> <!-- 162 -->
-<p id="timer-mode" style="color:var(--gold);font-size:.9rem;font-weight:bold">جاهز للتمرين</p> <!-- 163 -->
-<div id="workout-timer" class="big-num" style="color:var(--green)">00:45</div> <!-- 164 -->
-<div class="row-flex"> <!-- 165 -->
-<button class="btn btn-green" onclick="startTimer(45)">🔥 تمرين (45ث)</button> <!-- 166 -->
-<button class="btn btn-gold" onclick="startTimer(15)">⏳ راحة (15ث)</button> <!-- 167 -->
+<h3 style="color:var(--gold)">🧭 بوصلة اتجاه القبلة</h3> <!-- 145 -->
+<p id="qibla-info" class="green-txt" style="min-height:24px">اضغط لتحديد الموقع وتشغيل البوصلة</p> <!-- 146 -->
+<div id="compass-box" class="compass-wrap"> <!-- 147 -->
+<div class="compass-top-pin"></div> <!-- 148 -->
+<svg id="qibla-dial" class="compass-dial" viewBox="0 0 240 240"> <!-- 149 -->
+<circle cx="120" cy="120" r="108" fill="none" stroke="rgba(224,175,104,0.25)" stroke-width="1.5"/> <!-- 150 -->
+<circle cx="120" cy="120" r="82" fill="none" stroke="rgba(122,162,247,0.2)" stroke-width="1" stroke-dasharray="4 4"/> <!-- 151 -->
+<g id="compass-ticks"></g> <!-- 152 -->
+<text x="120" y="32" text-anchor="middle" fill="#f7768e" font-size="16" font-weight="bold">N</text> <!-- 153 -->
+<text x="210" y="125" text-anchor="middle" fill="#7aa2f7" font-size="14" font-weight="bold">E</text> <!-- 154 -->
+<text x="120" y="218" text-anchor="middle" fill="#7aa2f7" font-size="14" font-weight="bold">S</text> <!-- 155 -->
+<text x="30" y="125" text-anchor="middle" fill="#7aa2f7" font-size="14" font-weight="bold">W</text> <!-- 156 -->
+<g id="qibla-kaaba-marker"> <!-- 157 -->
+<line x1="120" y1="120" x2="120" y2="42" stroke="#9ece6a" stroke-width="3" stroke-linecap="round"/> <!-- 158 -->
+<polygon points="120,34 114,46 126,46" fill="#9ece6a"/> <!-- 159 -->
+<circle cx="120" cy="56" r="14" fill="#1a1b26" stroke="#e0af68" stroke-width="2"/> <!-- 160 -->
+<text x="120" y="61" text-anchor="middle" font-size="15">🕋</text> <!-- 161 -->
+</g> <!-- 162 -->
+</svg> <!-- 163 -->
+<div class="compass-center"></div> <!-- 164 -->
+</div> <!-- 165 -->
+<p style="font-size:.8rem;color:var(--blue);margin-bottom:8px">أدر الهاتف أفقياً حتى تتطابق الكعبة 🕋 مع السهم الأخضر العلوي</p> <!-- 166 -->
+<button class="btn btn-gold" onclick="enableQiblaCompass()">📍 تحديث الموقع وتشغيل البوصلة</button> <!-- 167 -->
 </div> <!-- 168 -->
-<button class="btn btn-dark" onclick="resetTimer()">إعادة ضبط المؤقت</button> <!-- 169 -->
+</div> <!-- 169 -->
 </div> <!-- 170 -->
-<div class="card"> <!-- 171 -->
-<h3 style="color:var(--green)">💪 جدول التمارين اليومية المصورة</h3> <!-- 172 -->
-<div id="fitness-visual-list"></div> <!-- 173 -->
-</div> <!-- 174 -->
-</div> <!-- 175 -->
-<div id="sub-habits" class="sub"> <!-- 176 -->
-<div class="card"> <!-- 177 -->
-<h3>🌱 التعافي من التدخين والعادات</h3> <!-- 178 -->
-<label style="font-size:.85rem;color:var(--blue)">تاريخ التوقف عن التدخين:</label> <!-- 179 -->
-<input type="date" id="quit-date"> <!-- 180 -->
-<label style="font-size:.85rem;color:var(--blue)">التكلفة اليومية (بالعملة المحلية):</label> <!-- 181 -->
-<input type="number" id="daily-cost" placeholder="مثال: 50"> <!-- 182 -->
-<button class="btn btn-purple" onclick="saveHabit()">💾 حفظ وتحديث العداد</button> <!-- 183 -->
-<p id="habit-saved-msg" class="green-txt" style="text-align:center;margin-top:6px"></p> <!-- 184 -->
-<div class="grid" style="margin-top:10px"> <!-- 185 -->
-<div class="stat-box"><strong id="clean-days">0</strong><span>يوماً</span></div> <!-- 186 -->
-<div class="stat-box"><strong id="saved-money">0</strong><span>المال الموفر</span></div> <!-- 187 -->
-</div> <!-- 188 -->
-</div> <!-- 189 -->
-</div> <!-- 190 -->
-<div id="sub-water" class="sub"> <!-- 191 -->
-<div class="card" style="text-align:center"> <!-- 192 -->
-<h3 style="color:var(--blue)">💧 متتبع شرب الماء اليومي</h3> <!-- 193 -->
-<p id="water-text" class="green-txt">0 من 8 أكواب (0%)</p> <!-- 194 -->
-<div class="progress-bar"><div id="water-fill" class="progress-fill"></div></div> <!-- 195 -->
-<div id="water-count" class="big-num" style="color:var(--blue)">0</div> <!-- 196 -->
-<div class="row-flex"> <!-- 197 -->
-<button class="btn" onclick="changeWater(1)">+ كوب ماء</button> <!-- 198 -->
-<button class="btn btn-dark" onclick="changeWater(-1)">- تراجع</button> <!-- 199 -->
-</div> <!-- 200 -->
-<button class="btn btn-dark" onclick="resetWater()">تصفير عداد اليوم</button> <!-- 201 -->
-</div> <!-- 202 -->
-</div> <!-- 203 -->
-</div> <!-- 204 -->
+<div id="tab-fitness" class="tab"> <!-- 171 -->
+<div class="grid"> <!-- 172 -->
+<div class="menu-item" onclick="showSub('sub-fitness')">💪 التمارين</div> <!-- 173 -->
+<div class="menu-item" onclick="showSub('sub-habits')">🌱 التعافي</div> <!-- 174 -->
+<div class="menu-item" style="grid-column:1 / -1" onclick="showSub('sub-water');renderWater()">💧 شرب الماء</div> <!-- 175 -->
+</div> <!-- 176 -->
+<div id="sub-fitness" class="sub active"> <!-- 177 -->
+<div class="card" style="text-align:center"> <!-- 178 -->
+<h3 style="color:var(--green)">⏱️ المدرب الرياضي الذكي</h3> <!-- 179 -->
+<p id="timer-mode" style="color:var(--gold);font-size:.9rem;font-weight:bold">جاهز للتمرين</p> <!-- 180 -->
+<div id="workout-timer" class="big-num" style="color:var(--green)">00:45</div> <!-- 181 -->
+<div class="row-flex"> <!-- 182 -->
+<button class="btn btn-green" onclick="startTimer(45)">🔥 تمرين (45ث)</button> <!-- 183 -->
+<button class="btn btn-gold" onclick="startTimer(15)">⏳ راحة (15ث)</button> <!-- 184 -->
+</div> <!-- 185 -->
+<button class="btn btn-dark" onclick="resetTimer()">إعادة ضبط المؤقت</button> <!-- 186 -->
+</div> <!-- 187 -->
+<div class="card"> <!-- 188 -->
+<h3 style="color:var(--green)">💪 جدول التمارين اليومية المصورة</h3> <!-- 189 -->
+<div id="fitness-visual-list"></div> <!-- 190 -->
+</div> <!-- 191 -->
+</div> <!-- 192 -->
+<div id="sub-habits" class="sub"> <!-- 193 -->
+<div class="card"> <!-- 194 -->
+<h3>🌱 التعافي من التدخين والعادات</h3> <!-- 195 -->
+<label style="font-size:.85rem;color:var(--blue)">تاريخ التوقف عن التدخين:</label> <!-- 196 -->
+<input type="date" id="quit-date"> <!-- 197 -->
+<label style="font-size:.85rem;color:var(--blue)">التكلفة اليومية (بالعملة المحلية):</label> <!-- 198 -->
+<input type="number" id="daily-cost" placeholder="مثال: 50"> <!-- 199 -->
+<button class="btn btn-purple" onclick="saveHabit()">💾 حفظ وتحديث العداد</button> <!-- 200 -->
+<p id="habit-saved-msg" class="green-txt" style="text-align:center;margin-top:6px"></p> <!-- 201 -->
+<div class="grid" style="margin-top:10px"> <!-- 202 -->
+<div class="stat-box"><strong id="clean-days">0</strong><span>يوماً</span></div> <!-- 203 -->
+<div class="stat-box"><strong id="saved-money">0</strong><span>المال الموفر</span></div> <!-- 204 -->
 </div> <!-- 205 -->
-<nav> <!-- 206 -->
-<button class="active" onclick="switchTab('quran',this)">📖<span>القرآن</span></button> <!-- 207 -->
-<button onclick="switchTab('fitness',this)">💪<span>الصحة</span></button> <!-- 208 -->
-</nav> <!-- 209 -->
-<script src="app.js"></script> <!-- 210 -->
-</body> <!-- 211 -->
-</html> <!-- 212 -->
+</div> <!-- 206 -->
+</div> <!-- 207 -->
+<div id="sub-water" class="sub"> <!-- 208 -->
+<div class="card" style="text-align:center"> <!-- 209 -->
+<h3 style="color:var(--blue)">💧 متتبع شرب الماء اليومي</h3> <!-- 210 -->
+<p id="water-text" class="green-txt">0 من 8 أكواب (0%)</p> <!-- 211 -->
+<div class="progress-bar"><div id="water-fill" class="progress-fill"></div></div> <!-- 212 -->
+<div id="water-count" class="big-num" style="color:var(--blue)">0</div> <!-- 213 -->
+<div class="row-flex"> <!-- 214 -->
+<button class="btn" onclick="changeWater(1)">+ كوب ماء</button> <!-- 215 -->
+<button class="btn btn-dark" onclick="changeWater(-1)">- تراجع</button> <!-- 216 -->
+</div> <!-- 217 -->
+<button class="btn btn-dark" onclick="resetWater()">تصفير عداد اليوم</button> <!-- 218 -->
+</div> <!-- 219 -->
+</div> <!-- 220 -->
+</div> <!-- 221 -->
+</div> <!-- 222 -->
+<nav> <!-- 223 -->
+<button class="active" onclick="switchTab('quran',this)">📖<span>القرآن</span></button> <!-- 224 -->
+<button onclick="switchTab('fitness',this)">💪<span>الصحة</span></button> <!-- 225 -->
+</nav> <!-- 226 -->
+<script src="app.js"></script> <!-- 227 -->
+</body> <!-- 228 -->
+</html> <!-- 229 -->
